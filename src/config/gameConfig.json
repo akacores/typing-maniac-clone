@@ -63,8 +63,8 @@
     "dropRateBase": 0.05,
     "dropRateIncreasePerLevel": 0.02,
     "dropRateMax": 0.25,
-    "iceDuration": 5000,
-    "slowDuration": 5000,
+    "iceDuration": 7000,
+    "slowDuration": 7000,
     "slowFactor": 0.3
   },
   "wordGeneration": {

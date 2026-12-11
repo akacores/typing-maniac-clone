@@ -349,9 +349,9 @@ export class MenuScene extends Phaser.Scene {
 
     const powers = [
       { icon: '🦠', name: 'VIRUS', key: '1', desc: 'Destruye todas las palabras', color: '#ff6b35' },
-      { icon: '💎', name: 'CRISTAL', key: '2', desc: 'Congela las palabras 5 segundos', color: '#64b5f6' },
+      { icon: '💎', name: 'CRISTAL', key: '2', desc: 'Congela las palabras 7 segundos', color: '#64b5f6' },
       { icon: '💻', name: 'HACK', key: '3', desc: 'Reinicia la barra LÍMITE a 0%', color: '#ba68c8' },
-      { icon: '⏳', name: 'LAG', key: '4', desc: 'Palabras al 30% de velocidad, 5 s', color: '#ffb74d' },
+      { icon: '⏳', name: 'LAG', key: '4', desc: 'Palabras al 30% de velocidad, 7 s', color: '#ffb74d' },
     ];
 
     y = section2Y + 44;
