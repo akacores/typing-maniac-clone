@@ -16,10 +16,10 @@ export const FONT_MONO = themeService.fonts.mono;
 export const MAX_POWER_STACK = 6;
 
 export const POWER_KEYS: Record<string, PowerType> = {
-  FIRE: 'fire',
-  ICE: 'ice',
-  WIND: 'wind',
-  SLOW: 'slow',
+  FUEGO: 'fire',
+  HIELO: 'ice',
+  VIENTO: 'wind',
+  LENTO: 'slow',
 };
 
 export const POWER_SYMBOLS: Record<PowerType, string> = {
