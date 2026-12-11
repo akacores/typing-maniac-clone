@@ -12,7 +12,9 @@ import { themeService } from '../services/ThemeService';
  */
 export class AuthScene extends Phaser.Scene {
   private submitting = false;
-  private nickInput?: Phaser.GameObjects.DOMElement;
+  private nickValue = '';
+  private nickText?: Phaser.GameObjects.Text;
+  private cursorOn = true;
 
   constructor() {
     super({ key: 'AuthScene' });
@@ -41,66 +43,64 @@ export class AuthScene extends Phaser.Scene {
     const centerY = GAME_HEIGHT / 2;
     const accent = themeService.getNumber('ui.panelBorder');
 
-    const logo = this.add.image(centerX, centerY - 210, 'logo');
-    logo.setDisplaySize(620, 146);
+    const logo = this.add.image(centerX, centerY - 120, 'logo');
+    logo.setDisplaySize(1240, 292);
 
-    const panelW = 520;
-    const panelH = 300;
-    const panelX = centerX - panelW / 2;
-    const panelY = centerY - 100;
+    // Campo de texto dibujado en el propio juego (escala siempre con el lienzo).
+    const fieldW = 420;
+    const fieldH = 56;
+    const fieldY = centerY + 100;
+    const box = this.add.graphics();
+    box.fillStyle(themeService.getNumber('bg.panel'), 1);
+    box.fillRoundedRect(centerX - fieldW / 2, fieldY - fieldH / 2, fieldW, fieldH, 12);
+    box.lineStyle(2, accent, 1);
+    box.strokeRoundedRect(centerX - fieldW / 2, fieldY - fieldH / 2, fieldW, fieldH, 12);
 
-    const panel = this.add.graphics();
-    panel.fillStyle(themeService.getNumber('bg.sidebar'), 0.95);
-    panel.fillRoundedRect(panelX, panelY, panelW, panelH, 20);
-    for (let i = 0; i < 3; i++) {
-      panel.lineStyle(2 - i * 0.5, accent, 0.6 - i * 0.15);
-      panel.strokeRoundedRect(panelX + i, panelY + i, panelW - i * 2, panelH - i * 2, 20 - i);
-    }
-
-    this.add.text(centerX, panelY + 40, 'ELIGE TU APODO', {
+    this.nickValue = authService.getSavedNickname();
+    this.nickText = this.add.text(centerX, fieldY, '', {
       fontFamily: FONT_FAMILY,
-      fontSize: '28px',
+      fontSize: '26px',
       color: themeService.getText('text.primary'),
       fontStyle: 'bold',
     }).setOrigin(0.5, 0.5);
+    this.renderNick();
 
-    this.add.text(centerX, panelY + 80, 'Así aparecerás en el ranking', {
-      fontFamily: FONT_FAMILY,
-      fontSize: '16px',
-      color: themeService.getText('text.secondary'),
-    }).setOrigin(0.5, 0.5);
-
-    this.nickInput = this.add.dom(centerX, panelY + 135, 'input', [
-      'width: 360px',
-      'height: 46px',
-      'box-sizing: border-box',
-      'padding: 0 14px',
-      'font: 700 22px "JetBrains Mono", monospace',
-      'text-align: center',
-      'color: #00ff41',
-      'background: #000a00',
-      'border: 2px solid #00ff41',
-      'border-radius: 10px',
-      'outline: none',
-      'caret-color: #00ff41',
-    ].join(';'));
-    const el = this.nickInput.node as HTMLInputElement;
-    el.type = 'text';
-    el.maxLength = 16;
-    el.placeholder = 'tu_apodo';
-    el.value = authService.getSavedNickname();
-    el.autocomplete = 'off';
-    el.spellcheck = false;
-    el.addEventListener('keydown', (e) => {
-      e.stopPropagation();
-      if (e.key === 'Enter') this.submit();
+    this.time.addEvent({
+      delay: 500,
+      loop: true,
+      callback: () => {
+        this.cursorOn = !this.cursorOn;
+        this.renderNick();
+      },
     });
-    this.time.delayedCall(100, () => el.focus());
 
-    this.createButton(centerX, panelY + 205, 360, 50, '▶  ENTRAR', true, () => this.submit());
-    this.createButton(centerX, panelY + 262, 360, 34, 'Jugar sin ranking', false, () => {
-      this.scene.start('MenuScene');
+    this.input.keyboard!.on('keydown', (event: KeyboardEvent) => {
+      if (this.submitting) return;
+      if (event.key === 'Enter') {
+        this.submit();
+      } else if (event.key === 'Backspace') {
+        this.nickValue = this.nickValue.slice(0, -1);
+      } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && this.nickValue.length < 16) {
+        this.nickValue += event.key;
+      } else {
+        return;
+      }
+      this.cursorOn = true;
+      this.renderNick();
     });
+
+    this.createButton(centerX, fieldY + 80, 420, 56, '▶  ENTRAR', true, () => this.submit());
+  }
+
+  private renderNick() {
+    if (!this.nickText) return;
+    if (this.nickValue.length === 0) {
+      this.nickText.setText('nickname');
+      this.nickText.setColor(themeService.getText('text.muted'));
+    } else {
+      this.nickText.setText(this.nickValue + (this.cursorOn ? '_' : ' '));
+      this.nickText.setColor(themeService.getText('text.primary'));
+    }
   }
 
   private createButton(x: number, y: number, w: number, h: number, label: string, primary: boolean, onClick: () => void) {
@@ -141,20 +141,18 @@ export class AuthScene extends Phaser.Scene {
   }
 
   private submit() {
-    if (this.submitting || !this.nickInput) return;
-    const el = this.nickInput.node as HTMLInputElement;
-    const result = authService.setNickname(el.value);
+    if (this.submitting) return;
+    const result = authService.setNickname(this.nickValue);
     if (!result.success) {
       this.showError(result.error || 'Apodo no válido');
       return;
     }
     this.submitting = true;
-    this.nickInput.destroy();
     this.scene.start('MenuScene');
   }
 
   private showError(message: string) {
-    const errorText = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 230, message, {
+    const errorText = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 240, message, {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
       color: themeService.getText('text.danger'),
