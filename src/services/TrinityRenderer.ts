@@ -5,6 +5,9 @@ import { themeService } from './ThemeService';
 
 const GREEN = 0x00ff41;
 const LEATHER = 0x070707;
+const HAIR = 0xff5331;
+const HAIR_LIGHT = 0xff8a6a;
+const SKIN_TIP = 0xe6d3c3;
 const LEATHER_LIGHT = 0x1a1d1a;
 
 /**
@@ -20,7 +23,11 @@ export class TrinityRenderer {
   private glint!: Phaser.GameObjects.Rectangle;
   private screen!: Phaser.GameObjects.Graphics;
   private breathePhase = 0;
-  private handOffset = 0;
+  private handL = 0;
+  private handR = 0;
+  private flashL = 0;
+  private flashR = 0;
+  private nextHand: 'L' | 'R' = 'L';
   private glassesTint = GREEN;
   private glassesTintAlpha = 0.28;
   private readonly centerY = GAME_HEIGHT - 330;
@@ -84,7 +91,7 @@ export class TrinityRenderer {
 
   private createBackHair() {
     const hair = this.add(this.scene.add.graphics());
-    hair.fillStyle(0x050505, 1);
+    hair.fillStyle(HAIR, 1);
     hair.fillEllipse(0, -64, 88, 104);
     hair.beginPath();
     hair.moveTo(-44, -58);
@@ -193,7 +200,7 @@ export class TrinityRenderer {
     head.fillRect(-3, -31, 6, 1);
 
     // Flequillo liso y pelo recogido a los lados
-    head.fillStyle(0x050505, 1);
+    head.fillStyle(HAIR, 1);
     head.beginPath();
     head.moveTo(-31, -66);
     head.lineTo(-28, -92);
@@ -205,10 +212,10 @@ export class TrinityRenderer {
     head.lineTo(-14, -84);
     head.closePath();
     head.fillPath();
-    head.fillStyle(0x050505, 1);
+    head.fillStyle(HAIR, 1);
     head.fillRect(-32, -70, 5, 38);
     head.fillRect(27, -70, 5, 38);
-    head.lineStyle(1, GREEN, 0.4);
+    head.lineStyle(2, HAIR_LIGHT, 0.45);
     head.lineBetween(-20, -92, 14, -94);
   }
 
@@ -268,10 +275,10 @@ export class TrinityRenderer {
   private createArms() {
     this.leftArm = this.add(this.scene.add.graphics());
     this.rightArm = this.add(this.scene.add.graphics());
-    this.drawArms(0);
+    this.drawArms();
   }
 
-  private drawArm(g: Phaser.GameObjects.Graphics, side: 1 | -1, handY: number) {
+  private drawArm(g: Phaser.GameObjects.Graphics, side: 1 | -1, handY: number, flash: number) {
     g.clear();
 
     // Manga de cuero
@@ -299,15 +306,32 @@ export class TrinityRenderer {
     for (let i = -1; i <= 1; i++) {
       g.lineBetween(side * 50 + i * 10, handY + 8, side * 50 + i * 10, handY + 22);
     }
-    g.fillStyle(0xe6d3c3, 1);
+    const tip = Phaser.Display.Color.Interpolate.ColorWithColor(
+      Phaser.Display.Color.ValueToColor(SKIN_TIP),
+      Phaser.Display.Color.ValueToColor(0xffffff),
+      100,
+      Math.round(flash * 100)
+    );
+    g.fillStyle(Phaser.Display.Color.GetColor(tip.r, tip.g, tip.b), 1);
     for (let i = -1.5; i <= 1.5; i++) {
       g.fillRoundedRect(side * 50 + i * 10 - 4, handY + 18, 8, 8, 3);
     }
   }
 
-  private drawArms(offset: number) {
-    this.drawArm(this.leftArm, -1, 92 + offset);
-    this.drawArm(this.rightArm, 1, 92 - offset);
+  private drawArms() {
+    this.drawArm(this.leftArm, -1, 92 + this.handL, this.flashL);
+    this.drawArm(this.rightArm, 1, 92 + this.handR, this.flashR);
+  }
+
+  // Levanta una mano (offset negativo = arriba, siempre visible sobre el escritorio) y la hace destellar.
+  private tapHand(side: 'L' | 'R', lift: number) {
+    if (side === 'L') {
+      this.handL = -lift;
+      this.flashL = 1;
+    } else {
+      this.handR = -lift;
+      this.flashR = 1;
+    }
   }
 
   private createDesk() {
@@ -361,16 +385,23 @@ export class TrinityRenderer {
       this.centerY
     );
 
-    if (this.handOffset !== 0) {
-      this.handOffset *= 0.85;
-      if (Math.abs(this.handOffset) < 0.5) this.handOffset = 0;
-      this.drawArms(this.handOffset);
+    if (this.handL !== 0 || this.handR !== 0 || this.flashL > 0 || this.flashR > 0) {
+      this.handL *= 0.85;
+      this.handR *= 0.85;
+      if (Math.abs(this.handL) < 0.5) this.handL = 0;
+      if (Math.abs(this.handR) < 0.5) this.handR = 0;
+      this.flashL *= 0.82;
+      this.flashR *= 0.82;
+      if (this.flashL < 0.03) this.flashL = 0;
+      if (this.flashR < 0.03) this.flashR = 0;
+      this.drawArms();
     }
   }
 
   onTyping() {
-    this.handOffset = 15;
-    this.drawArms(this.handOffset);
+    this.tapHand(this.nextHand, 9);
+    this.nextHand = this.nextHand === 'L' ? 'R' : 'L';
+    this.drawArms();
     this.setGlassesTint(0xffffff, 0.4);
     this.scene.time.delayedCall(60, () => this.setGlassesTint(GREEN, 0.28));
   }
@@ -388,12 +419,9 @@ export class TrinityRenderer {
     this.setGlassesTint(0xb6ffc8, 0.75);
     this.scene.time.delayedCall(180, () => this.setGlassesTint(GREEN, 0.28));
 
-    this.handOffset = 25;
-    this.drawArms(this.handOffset);
-    this.scene.time.delayedCall(150, () => {
-      this.handOffset = -25;
-      this.drawArms(this.handOffset);
-    });
+    this.tapHand('L', 14);
+    this.tapHand('R', 14);
+    this.drawArms();
   }
 
   onWordFail() {

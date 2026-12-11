@@ -10,6 +10,7 @@ import {
   POWER_KEYS,
   powerDarkColor,
   powerTextColor,
+  WORD_FONT_SIZE,
 } from '../config/constants';
 import { EffectManager } from '../managers/EffectManager';
 import { trackGameOver, trackGameStart, trackLevelComplete, trackPowerUpUsed } from '../services/AnalyticsService';
@@ -617,12 +618,12 @@ export class GameScene extends Phaser.Scene {
       power = powers[Math.floor(Math.random() * powers.length)];
     }
 
-    const x = Math.random() * (GAME_AREA_WIDTH - (textValue.length * 26 + 28) - 30) + 30;
+    const x = Math.random() * (GAME_AREA_WIDTH - (textValue.length * 21 + 28) - 30) + 30;
     const y = -45;
 
     const style: Phaser.Types.GameObjects.Text.TextStyle = {
       fontFamily: FONT_FAMILY,
-      fontSize: `${FONT_SIZE}px`,
+      fontSize: `${WORD_FONT_SIZE}px`,
       color: power !== 'none' ? powerTextColor(power) : themeService.getText('game.wordText'),
     };
 
@@ -638,7 +639,7 @@ export class GameScene extends Phaser.Scene {
     const totalWidth = letterX - x;
     const padding = 14;
     const containerW = totalWidth + padding * 2;
-    const containerH = 44;
+    const containerH = 36;
     const centerX = x + totalWidth / 2;
     const containerX = centerX - containerW / 2;
     const containerY = y - 2;
@@ -708,7 +709,7 @@ export class GameScene extends Phaser.Scene {
     const toRemove: WordObject[] = [];
 
     for (const word of this.words) {
-      if (word.y + FONT_SIZE >= DANGER_ZONE_Y) {
+      if (word.y + WORD_FONT_SIZE >= DANGER_ZONE_Y) {
         this.wordsMissed++;
         this.combo = 0;
         this.effects.showMissedWordEffect(word);
@@ -786,7 +787,7 @@ export class GameScene extends Phaser.Scene {
     const totalWidth = word.letters.reduce((sum, l) => sum + l.width, 0);
     const padding = 14;
     const containerW = totalWidth + padding * 2;
-    const containerH = 44;
+    const containerH = 36;
     const centerX = word.x + totalWidth / 2;
     const containerX = centerX - containerW / 2;
     const containerY = word.y - 2;

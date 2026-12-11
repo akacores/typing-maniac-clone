@@ -4,22 +4,22 @@
       {
         "minLevel": 1,
         "maxLevel": 2,
-        "words": 8
+        "words": 6
       },
       {
         "minLevel": 3,
         "maxLevel": 4,
-        "words": 10
+        "words": 8
       },
       {
         "minLevel": 5,
         "maxLevel": 6,
-        "words": 12
+        "words": 10
       },
       {
         "minLevel": 7,
         "maxLevel": 999,
-        "words": 14
+        "words": 12
       }
     ]
   },
@@ -52,11 +52,11 @@
     ]
   },
   "difficulty": {
-    "baseFallSpeed": 1.5,
-    "speedIncreasePerLevel": 0.15,
-    "spawnDelayBase": 90,
-    "spawnDelayDecreasePerLevel": 5,
-    "minSpawnDelay": 30,
+    "baseFallSpeed": 0.7,
+    "speedIncreasePerLevel": 0.12,
+    "spawnDelayBase": 150,
+    "spawnDelayDecreasePerLevel": 7,
+    "minSpawnDelay": 40,
     "limitPctPerMissed": 10
   },
   "powers": {

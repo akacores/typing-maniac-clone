@@ -8,6 +8,7 @@ export const GAME_AREA_WIDTH = GAME_WIDTH - SIDEBAR_WIDTH;
 export const DANGER_ZONE_Y = GAME_HEIGHT - 150;
 
 export const FONT_SIZE = 42;
+export const WORD_FONT_SIZE = 34;
 export const FONT_SMALL = 33;
 export const FONT_LARGE = 54;
 export const FONT_FAMILY = themeService.fonts.primary;
