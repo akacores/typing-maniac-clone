@@ -25,8 +25,6 @@ export class TrinityRenderer {
   private breathePhase = 0;
   private handL = 0;
   private handR = 0;
-  private sparkG!: Phaser.GameObjects.Graphics;
-  private sparks: { x: number; y: number; r: number; life: number; max: number }[] = [];
   private nextHand: 'L' | 'R' = 'L';
   private glassesTint = GREEN;
   private glassesTintAlpha = 0.28;
@@ -50,7 +48,6 @@ export class TrinityRenderer {
     this.createGlasses();
     this.createArms();
     this.createDesk();
-    this.sparkG = this.add(this.scene.add.graphics());
 
     this.scene.events.on('update', this.onUpdate, this);
   }
@@ -380,8 +377,6 @@ export class TrinityRenderer {
       this.centerY
     );
 
-    this.drawSparks(delta);
-
     if (this.handL !== 0 || this.handR !== 0) {
       this.handL *= 0.85;
       this.handR *= 0.85;
@@ -391,40 +386,8 @@ export class TrinityRenderer {
     }
   }
 
-  private spawnSparks(side: 'L' | 'R', n: number) {
-    const dir = side === 'L' ? -1 : 1;
-    for (let i = 0; i < n; i++) {
-      const max = Phaser.Math.Between(170, 300);
-      this.sparks.push({
-        x: dir * 50 + Phaser.Math.Between(-24, 24),
-        y: Phaser.Math.Between(92, 114),
-        r: Phaser.Math.FloatBetween(1.6, 3.8),
-        life: max,
-        max,
-      });
-    }
-  }
-
-  private drawSparks(delta: number) {
-    const g = this.sparkG;
-    g.clear();
-    this.sparks = this.sparks.filter(sp => (sp.life -= delta) > 0);
-    for (const sp of this.sparks) {
-      const a = sp.life / sp.max;
-      g.fillStyle(0xffffff, a * 0.25);
-      g.fillCircle(sp.x, sp.y, sp.r * 2.4);
-      g.fillStyle(0xffffff, a);
-      g.fillCircle(sp.x, sp.y, sp.r);
-      g.lineStyle(1, 0xffffff, a * 0.9);
-      g.lineBetween(sp.x - sp.r * 2.6, sp.y, sp.x + sp.r * 2.6, sp.y);
-      g.lineBetween(sp.x, sp.y - sp.r * 2.6, sp.x, sp.y + sp.r * 2.6);
-    }
-  }
-
   onTyping() {
-    this.spawnSparks(this.nextHand, Phaser.Math.Between(2, 4));
-    if (Math.random() < 0.4) this.spawnSparks(this.nextHand === 'L' ? 'R' : 'L', 1);
-    this.tapHand(this.nextHand, 9);
+    this.tapHand(this.nextHand, Phaser.Math.Between(14, 18));
     this.nextHand = this.nextHand === 'L' ? 'R' : 'L';
     this.drawArms();
     this.setGlassesTint(0xffffff, 0.4);
@@ -444,10 +407,8 @@ export class TrinityRenderer {
     this.setGlassesTint(0xb6ffc8, 0.75);
     this.scene.time.delayedCall(180, () => this.setGlassesTint(GREEN, 0.28));
 
-    this.spawnSparks('L', 5);
-    this.spawnSparks('R', 5);
-    this.tapHand('L', 14);
-    this.tapHand('R', 14);
+    this.tapHand('L', 18);
+    this.tapHand('R', 18);
     this.drawArms();
   }
 
