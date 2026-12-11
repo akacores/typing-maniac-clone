@@ -14,6 +14,8 @@ export class MenuScene extends Phaser.Scene {
   private fadeOverlay?: Phaser.GameObjects.Rectangle;
   private leaderboardData: GlobalLeaderboardEntry[] = [];
   private localLeaderboardData: LeaderboardEntry[] = [];
+  private menuItems: { setFocus: (on: boolean) => void; activate: () => void }[] = [];
+  private menuIndex = 0;
 
   constructor() {
     super({ key: 'MenuScene' });
@@ -24,14 +26,15 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create() {
+    this.menuItems = [];
+    this.menuIndex = 0;
     this.drawBackground();
     this.preloadLeaderboard();
 
     const centerX = GAME_WIDTH / 2;
-    const centerY = GAME_HEIGHT / 2;
 
-    const title = this.add.image(centerX, centerY - 165, 'logo');
-    title.setDisplaySize(620, 146);
+    const title = this.add.image(centerX, 170, 'logo');
+    title.setDisplaySize(1240, 292);
     const logoScaleX = title.scaleX;
     const logoScaleY = title.scaleY;
 
@@ -51,7 +54,7 @@ export class MenuScene extends Phaser.Scene {
 
     const user = authService.getUser();
     if (user) {
-      const userText = this.add.text(centerX, centerY - 80, `¡Bienvenido, ${user.name}!`, {
+      const userText = this.add.text(centerX, 352, `user: ${user.name}`, {
         fontFamily: FONT_FAMILY,
         fontSize: '22px',
         color: themeService.getText('text.secondary'),
@@ -59,73 +62,24 @@ export class MenuScene extends Phaser.Scene {
       userText.setOrigin(0.5, 0.5);
     }
 
-    const playButtonW = 320;
-    const playButtonH = 90;
-    const playButtonY = centerY + 30;
-
-    const playButtonShadow = this.add.graphics();
-    playButtonShadow.fillStyle(0x000000, 0.3);
-    playButtonShadow.fillRoundedRect(centerX - playButtonW / 2 + 4, playButtonY - playButtonH / 2 + 4, playButtonW, playButtonH, 16);
-
-    const playButton = this.add.graphics();
-    const drawPlayButton = (hover: boolean) => {
-      playButton.clear();
-      playButton.fillStyle(hover ? 0x5a9a5a : 0x4a8a4a, 1);
-      playButton.fillRoundedRect(centerX - playButtonW / 2, playButtonY - playButtonH / 2, playButtonW, playButtonH, 16);
-      playButton.lineStyle(3, hover ? 0x7aba7a : 0x6aaa6a, 1);
-      playButton.strokeRoundedRect(centerX - playButtonW / 2, playButtonY - playButtonH / 2, playButtonW, playButtonH, 16);
-    };
-    drawPlayButton(false);
-
-    const playHitArea = this.add.rectangle(centerX, playButtonY, playButtonW, playButtonH, 0x000000, 0);
-    playHitArea.setInteractive({ useHandCursor: true });
-
-    const playText = this.add.text(centerX, playButtonY, '▶  JUGAR', {
-      fontFamily: FONT_FAMILY,
-      fontSize: '42px',
-      color: '#ffffff',
-      fontStyle: 'bold',
-    });
-    playText.setOrigin(0.5, 0.5);
-    playText.setShadow(2, 2, '#000000', 4, true, true);
-
-    playHitArea.on('pointerover', () => {
-      drawPlayButton(true);
-      playText.setScale(1.05);
-    });
-    playHitArea.on('pointerout', () => {
-      drawPlayButton(false);
-      playText.setScale(1);
-    });
-    playHitArea.on('pointerdown', () => {
-      audioService.playButtonClick();
-      this.tweens.add({
-        targets: [playButton, playText, playHitArea],
-        scaleX: 0.95,
-        scaleY: 0.95,
-        yoyo: true,
-        duration: 100,
-        onComplete: () => this.transitionTo('CountdownScene'),
-      });
-    });
+    this.createPlayButton(centerX, 460);
 
     const secondaryButtonW = 240;
     const secondaryButtonH = 50;
     const buttonSpacing = 15;
-    const columnX = centerX;
-    const startY = centerY + 120;
+    const startY = 560;
 
-    this.createSecondaryButton(columnX, startY, secondaryButtonW, secondaryButtonH, '📖 TUTORIAL', () => {
+    this.createSecondaryButton(centerX, startY, secondaryButtonW, secondaryButtonH, '📖 GUÍA', () => {
       audioService.playButtonClick();
       this.showTutorial();
     });
 
-    this.createSecondaryButton(columnX, startY + secondaryButtonH + buttonSpacing, secondaryButtonW, secondaryButtonH, '🏆 RANKING', () => {
+    this.createSecondaryButton(centerX, startY + secondaryButtonH + buttonSpacing, secondaryButtonW, secondaryButtonH, '🏆 SCORES', () => {
       audioService.playButtonClick();
       this.showLeaderboard();
     });
 
-    this.createSecondaryButton(columnX, startY + (secondaryButtonH + buttonSpacing) * 2, secondaryButtonW, secondaryButtonH, '⚙️ AJUSTES', () => {
+    this.createSecondaryButton(centerX, startY + (secondaryButtonH + buttonSpacing) * 2, secondaryButtonW, secondaryButtonH, '⚙️ AJUSTES', () => {
       audioService.playButtonClick();
       trackSettingsView();
       this.scene.pause();
@@ -133,72 +87,42 @@ export class MenuScene extends Phaser.Scene {
     });
 
     if (user) {
-      const logoutY = startY + (secondaryButtonH + buttonSpacing) * 3 + 15;
-      const logoutW = 140;
-      const logoutH = 36;
-
-      const logoutBg = this.add.graphics();
-      logoutBg.fillStyle(themeService.getNumber('bg.slot'), 1);
-      logoutBg.fillRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
-      logoutBg.lineStyle(1, themeService.getNumber('accent.danger'), 0.5);
-      logoutBg.strokeRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
-
-      const logoutText = this.add.text(centerX, logoutY, '✏️ Cambiar apodo', {
-        fontFamily: FONT_FAMILY,
-        fontSize: '18px',
-        color: themeService.getText('text.secondary'),
-      });
-      logoutText.setOrigin(0.5, 0.5);
-
-      const logoutHitArea = this.add.rectangle(centerX, logoutY, logoutW, logoutH, 0x000000, 0);
-      logoutHitArea.setInteractive({ useHandCursor: true });
-
-      logoutHitArea.on('pointerover', () => {
-        logoutBg.clear();
-        logoutBg.fillStyle(themeService.getNumber('accent.danger'), 0.2);
-        logoutBg.fillRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
-        logoutBg.lineStyle(2, themeService.getNumber('accent.danger'), 0.8);
-        logoutBg.strokeRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
-        logoutText.setColor('#ff6b6b');
-      });
-
-      logoutHitArea.on('pointerout', () => {
-        logoutBg.clear();
-        logoutBg.fillStyle(themeService.getNumber('bg.slot'), 1);
-        logoutBg.fillRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
-        logoutBg.lineStyle(1, themeService.getNumber('accent.danger'), 0.5);
-        logoutBg.strokeRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
-        logoutText.setColor(themeService.getText('text.secondary'));
-      });
-
-      logoutHitArea.on('pointerdown', async () => {
+      const nickY = startY + (secondaryButtonH + buttonSpacing) * 3 + 15;
+      this.createSecondaryButton(centerX, nickY, 200, 40, '✏️ cambiar nick', async () => {
         audioService.playButtonClick();
         await authService.signOut();
         this.scene.start('AuthScene');
-      });
+      }, { danger: true, fontSize: 18 });
     }
 
-    this.createFooter();
+    this.focusItem(0);
 
-    this.input.keyboard!.on('keydown-ENTER', () => {
-      audioService.playButtonClick();
-      this.transitionTo('CountdownScene');
-    });
+    const kb = this.input.keyboard!;
+    const overlayOpen = () => !!(this.tutorialOverlay || this.leaderboardOverlay);
+    const move = (delta: number) => {
+      if (overlayOpen()) return;
+      const n = this.menuItems.length;
+      this.focusItem((this.menuIndex + delta + n) % n);
+    };
+    const activate = () => {
+      if (overlayOpen()) return;
+      this.menuItems[this.menuIndex]?.activate();
+    };
 
-    this.input.keyboard!.on('keydown-SPACE', () => {
-      audioService.playButtonClick();
-      this.transitionTo('CountdownScene');
-    });
+    kb.on('keydown-UP', () => move(-1));
+    kb.on('keydown-DOWN', () => move(1));
+    kb.on('keydown-ENTER', activate);
+    kb.on('keydown-SPACE', activate);
 
-    this.input.keyboard!.on('keydown-T', () => {
+    kb.on('keydown-T', () => {
       if (this.tutorialOverlay) {
         this.hideTutorial();
-      } else {
+      } else if (!this.leaderboardOverlay) {
         this.showTutorial();
       }
     });
 
-    this.input.keyboard!.on('keydown-ESC', () => {
+    kb.on('keydown-ESC', () => {
       if (this.tutorialOverlay) {
         this.hideTutorial();
       }
@@ -220,24 +144,93 @@ export class MenuScene extends Phaser.Scene {
     this.createFadeOverlay();
   }
 
+  focusItem(index: number) {
+    this.menuIndex = index;
+    this.menuItems.forEach((item, i) => item.setFocus(i === index));
+  }
+
+  createPlayButton(centerX: number, centerY: number) {
+    const w = 320;
+    const h = 90;
+    const index = this.menuItems.length;
+
+    const shadow = this.add.graphics();
+    shadow.fillStyle(0x000000, 0.3);
+    shadow.fillRoundedRect(centerX - w / 2 + 4, centerY - h / 2 + 4, w, h, 16);
+
+    const button = this.add.graphics();
+    const draw = (focus: boolean) => {
+      button.clear();
+      button.fillStyle(focus ? 0x2bd42b : 0x01be01, 1);
+      button.fillRoundedRect(centerX - w / 2, centerY - h / 2, w, h, 16);
+      button.lineStyle(3, focus ? 0x9dffa0 : 0x3ddc3d, 1);
+      button.strokeRoundedRect(centerX - w / 2, centerY - h / 2, w, h, 16);
+    };
+    draw(false);
+
+    const hit = this.add.rectangle(centerX, centerY, w, h, 0x000000, 0);
+    hit.setInteractive({ useHandCursor: true });
+
+    const text = this.add.text(centerX, centerY, '▶  PLAY', {
+      fontFamily: FONT_FAMILY,
+      fontSize: '42px',
+      color: '#ffffff',
+      fontStyle: 'bold',
+    });
+    text.setOrigin(0.5, 0.5);
+    text.setShadow(2, 2, '#003b0f', 4, true, true);
+
+    const activate = () => {
+      audioService.playButtonClick();
+      this.tweens.add({
+        targets: [button, text, hit],
+        scaleX: 0.95,
+        scaleY: 0.95,
+        yoyo: true,
+        duration: 100,
+        onComplete: () => this.transitionTo('CountdownScene'),
+      });
+    };
+
+    this.menuItems.push({
+      setFocus: (on) => {
+        draw(on);
+        text.setScale(on ? 1.05 : 1);
+      },
+      activate,
+    });
+
+    hit.on('pointerover', () => this.focusItem(index));
+    hit.on('pointerdown', activate);
+  }
+
   async preloadLeaderboard() {
     this.leaderboardData = await authService.getLeaderboard(20);
   }
 
-  createSecondaryButton(x: number, y: number, w: number, h: number, label: string, onClick: () => void) {
+  createSecondaryButton(
+    x: number, y: number, w: number, h: number, label: string, onClick: () => void,
+    opts: { danger?: boolean; fontSize?: number } = {},
+  ) {
+    const index = this.menuItems.length;
+    const accent = themeService.getNumber(opts.danger ? 'accent.danger' : 'ui.panelBorder');
     const button = this.add.graphics();
-    const drawButton = (hover: boolean) => {
+    const draw = (focus: boolean) => {
       button.clear();
-      button.fillStyle(hover ? themeService.getNumber('ui.buttonHover') : themeService.getNumber('bg.sidebar'), 1);
+      if (opts.danger) {
+        button.fillStyle(focus ? accent : themeService.getNumber('bg.slot'), focus ? 0.2 : 1);
+      } else {
+        button.fillStyle(focus ? themeService.getNumber('ui.buttonHover') : themeService.getNumber('bg.sidebar'), 1);
+      }
       button.fillRoundedRect(x - w / 2, y - h / 2, w, h, 12);
-      button.lineStyle(2, themeService.getNumber('ui.panelBorder'), hover ? 0.9 : 0.4);
+      button.lineStyle(2, accent, focus ? 0.9 : 0.4);
       button.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 12);
     };
-    drawButton(false);
+    draw(false);
 
     const text = this.add.text(x, y, label, {
       fontFamily: FONT_FAMILY,
-      fontSize: '18px',
+      fontSize: `${opts.fontSize ?? 18}px`,
       color: themeService.getText('game.wordText'),
       fontStyle: 'bold',
     });
@@ -246,14 +239,16 @@ export class MenuScene extends Phaser.Scene {
     const hitArea = this.add.rectangle(x, y, w, h, 0x000000, 0);
     hitArea.setInteractive({ useHandCursor: true });
 
-    hitArea.on('pointerover', () => {
-      drawButton(true);
-      text.setScale(1.05);
+    this.menuItems.push({
+      setFocus: (on) => {
+        draw(on);
+        text.setScale(on ? 1.05 : 1);
+        if (opts.danger) text.setColor(on ? '#ff6b6b' : themeService.getText('game.wordText'));
+      },
+      activate: onClick,
     });
-    hitArea.on('pointerout', () => {
-      drawButton(false);
-      text.setScale(1);
-    });
+
+    hitArea.on('pointerover', () => this.focusItem(index));
     hitArea.on('pointerdown', onClick);
   }
 
@@ -920,44 +915,5 @@ export class MenuScene extends Phaser.Scene {
 
   formatNumber(n: number): string {
     return n.toLocaleString();
-  }
-
-  createFooter() {
-    const footerY = GAME_HEIGHT - 20;
-    const centerX = GAME_WIDTH / 2;
-
-    this.load.once('complete', () => {
-      const githubIcon = this.add.image(centerX - 55, footerY, 'github-icon');
-      githubIcon.setDisplaySize(18, 18);
-      githubIcon.setAlpha(0.7);
-
-      const footerText = this.add.text(centerX - 40, footerY, 'Hecho por halfguru', {
-        fontFamily: FONT_FAMILY,
-        fontSize: '14px',
-        color: themeService.getText('text.secondary'),
-      });
-      footerText.setOrigin(0, 0.5);
-      footerText.setAlpha(0.7);
-
-      const hitArea = this.add.rectangle(centerX, footerY, 160, 24, 0x000000, 0);
-      hitArea.setInteractive({ useHandCursor: true });
-
-      hitArea.on('pointerover', () => {
-        footerText.setAlpha(1);
-        githubIcon.setAlpha(1);
-      });
-
-      hitArea.on('pointerout', () => {
-        footerText.setAlpha(0.7);
-        githubIcon.setAlpha(0.7);
-      });
-
-      hitArea.on('pointerdown', () => {
-        window.open('https://github.com/halfguru/typing-maniac-clone', '_blank');
-      });
-    });
-
-    this.load.image('github-icon', 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png');
-    this.load.start();
   }
 }

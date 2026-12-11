@@ -1,6 +1,6 @@
 export type PowerType = 'none' | 'fire' | 'ice' | 'wind' | 'slow';
 
-export type GameState = 'playing' | 'levelComplete' | 'gameOver';
+export type GameState = 'playing' | 'paused' | 'levelComplete' | 'gameOver';
 
 export interface GameData {
   score: number;
@@ -12,4 +12,5 @@ export interface GameData {
   wordsMissed: number;
   input: string;
   gameState: GameState;
+  pauseIndex?: number;
 }

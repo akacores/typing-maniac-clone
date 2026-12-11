@@ -32,6 +32,8 @@ export class UIScene extends Phaser.Scene {
   private previousPowerStack: PowerType[] = [];
   private displayedLevel = 1;
   private gameOverOverlay?: Phaser.GameObjects.Container;
+  private pauseOverlay?: Phaser.GameObjects.Container;
+  private pauseOptions: { bg: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text }[] = [];
   private levelCompleteOverlay?: Phaser.GameObjects.Container;
   private levelCompleteTween?: Phaser.Tweens.Tween;
   private levelCompleteTimer?: Phaser.Time.TimerEvent;
@@ -356,6 +358,8 @@ export class UIScene extends Phaser.Scene {
       this.showGameOver();
     } else if (data.gameState === 'levelComplete') {
       this.showLevelComplete();
+    } else if (data.gameState === 'paused') {
+      this.showPause(data.pauseIndex ?? 0);
     } else {
       this.hideOverlays();
     }
@@ -534,6 +538,80 @@ export class UIScene extends Phaser.Scene {
     });
     titleText.setOrigin(0, 0.5);
     container.add(titleText);
+  }
+
+  showPause(selected: number) {
+    if (!this.pauseOverlay) {
+      const overlay = this.add.container(0, 0);
+      overlay.setDepth(900);
+      this.pauseOverlay = overlay;
+
+      const dim = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.8);
+      overlay.add(dim);
+
+      const monitor = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+      overlay.add(monitor);
+      this.drawMonitor(monitor, 'PAUSA.exe');
+
+      const title = this.add.text(0, -150, 'PAUSA', {
+        fontFamily: FONT_FAMILY,
+        fontSize: '72px',
+        color: '#00ff41',
+        fontStyle: 'bold',
+      });
+      title.setOrigin(0.5, 0.5);
+      title.setShadow(0, 0, '#00ff41', 14, true, true);
+      monitor.add(title);
+
+      const labels = ['CONTINUAR', 'MENÚ PRINCIPAL'];
+      this.pauseOptions = labels.map((label, i) => {
+        const y = -10 + i * 84;
+        const bg = this.add.graphics();
+        bg.setPosition(0, y);
+        monitor.add(bg);
+
+        const text = this.add.text(0, y, label, {
+          fontFamily: FONT_FAMILY,
+          fontSize: '32px',
+          color: '#00ff41',
+          fontStyle: 'bold',
+        });
+        text.setOrigin(0.5, 0.5);
+        monitor.add(text);
+
+        const hit = this.add.rectangle(0, y, 440, 64, 0x000000, 0);
+        hit.setInteractive({ useHandCursor: true });
+        hit.on('pointerdown', () => (this.gameScene as GameScene).confirmPauseOption(i));
+        monitor.add(hit);
+        return { bg, text };
+      });
+
+      const hint = this.add.text(0, 215, '↑ ↓ elegir   ENTER confirmar   ESC continuar', {
+        fontFamily: FONT_FAMILY,
+        fontSize: '18px',
+        color: '#33cc55',
+      });
+      hint.setOrigin(0.5, 0.5);
+      monitor.add(hint);
+    }
+
+    this.pauseOptions.forEach(({ bg, text }, i) => {
+      const on = i === selected;
+      bg.clear();
+      bg.fillStyle(on ? 0x06330f : 0x000a00, 1);
+      bg.fillRoundedRect(-220, -32, 440, 64, 12);
+      bg.lineStyle(2, 0x00ff41, on ? 1 : 0.3);
+      bg.strokeRoundedRect(-220, -32, 440, 64, 12);
+      text.setColor(on ? '#ffffff' : '#00ff41');
+      text.setText(on ? `▶ ${['CONTINUAR', 'MENÚ PRINCIPAL'][i]} ◀` : ['CONTINUAR', 'MENÚ PRINCIPAL'][i]);
+    });
+  }
+
+  hidePause() {
+    if (!this.pauseOverlay) return;
+    this.pauseOverlay.destroy();
+    this.pauseOverlay = undefined;
+    this.pauseOptions = [];
   }
 
   async showGameOver() {
@@ -1047,6 +1125,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   hideOverlays() {
+    this.hidePause();
     if (this.gameOverOverlay) {
       this.tweens.add({
         targets: this.gameOverOverlay,

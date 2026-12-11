@@ -45,6 +45,7 @@ export class GameScene extends Phaser.Scene {
   wordsCompleted = 0;
   wordsMissed = 0;
   gameState: GState = 'playing';
+  pauseIndex = 0;
   spawnTimer = 0;
   slowFactor = 1;
   iceActive = false;
@@ -90,6 +91,12 @@ export class GameScene extends Phaser.Scene {
     this.drawInputArea();
     this.effects.createFadeOverlay();
     this.input.keyboard!.on('keydown', this.handleKeyDown, this);
+    this.game.events.on(Phaser.Core.Events.BLUR, this.onFocusLost, this);
+    this.game.events.on(Phaser.Core.Events.HIDDEN, this.onFocusLost, this);
+    this.events.once('shutdown', () => {
+      this.game.events.off(Phaser.Core.Events.BLUR, this.onFocusLost, this);
+      this.game.events.off(Phaser.Core.Events.HIDDEN, this.onFocusLost, this);
+    });
     this.scene.launch('UIScene');
     this.events.emit('gameDataUpdate', this.getGameData());
     trackGameStart(themeService.getTheme());
@@ -114,6 +121,7 @@ export class GameScene extends Phaser.Scene {
       wordsMissed: this.wordsMissed,
       input: this.typedInput,
       gameState: this.gameState,
+      pauseIndex: this.pauseIndex,
     };
   }
 
@@ -224,7 +232,44 @@ export class GameScene extends Phaser.Scene {
     this.inputText.setShadow(0, 0, themeService.getText('text.glow'), 10, true, true);
   }
 
+  onFocusLost() {
+    if (this.gameState === 'playing') this.pauseGame();
+  }
+
+  pauseGame() {
+    if (this.gameState !== 'playing') return;
+    this.gameState = 'paused';
+    this.pauseIndex = 0;
+    this.events.emit('gameDataUpdate', this.getGameData());
+  }
+
+  resumeGame() {
+    if (this.gameState !== 'paused') return;
+    this.gameState = 'playing';
+    this.events.emit('gameDataUpdate', this.getGameData());
+  }
+
+  confirmPauseOption(index: number) {
+    if (index === 0) {
+      this.resumeGame();
+    } else {
+      this.goToMenu();
+    }
+  }
+
   handleKeyDown(event: KeyboardEvent) {
+    if (this.gameState === 'paused') {
+      if (event.code === 'Escape') {
+        this.resumeGame();
+      } else if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
+        this.pauseIndex = (this.pauseIndex + 1) % 2;
+        this.events.emit('gameDataUpdate', this.getGameData());
+      } else if (event.code === 'Enter' || event.code === 'Space') {
+        this.confirmPauseOption(this.pauseIndex);
+      }
+      return;
+    }
+
     if (this.gameState === 'gameOver') {
       if (event.code === 'Space') {
         this.resetGame();
@@ -242,6 +287,11 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (this.gameState !== 'playing') return;
+
+    if (event.code === 'Escape') {
+      this.pauseGame();
+      return;
+    }
 
     if (event.key === '1' && this.powerStack.length < 6) {
       this.powerStack.push('fire');
@@ -551,10 +601,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   createWord() {
-    const wordLength = Math.min(
-      GameConfigService.getBaseWordLength() + Math.floor((this.level - 1) / GameConfigService.getWordLengthIncreasePerLevels()),
-      GameConfigService.getMaxWordLength()
-    );
+    const minLength = GameConfigService.getBaseWordLength();
+    const maxLength = GameConfigService.getMaxWordLength();
+    const wordLength = minLength + Math.floor(Math.random() * (maxLength - minLength + 1));
     const textValue = wordService.getWord(wordLength);
     const speed = (GameConfigService.getBaseFallSpeed() + (this.level - 1) * GameConfigService.getSpeedIncreasePerLevel()) * (0.8 + Math.random() * 0.4);
 
@@ -568,7 +617,7 @@ export class GameScene extends Phaser.Scene {
       power = powers[Math.floor(Math.random() * powers.length)];
     }
 
-    const x = Math.random() * (GAME_AREA_WIDTH - 225) + 30;
+    const x = Math.random() * (GAME_AREA_WIDTH - (textValue.length * 26 + 28) - 30) + 30;
     const y = -45;
 
     const style: Phaser.Types.GameObjects.Text.TextStyle = {
