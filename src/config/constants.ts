@@ -16,18 +16,18 @@ export const FONT_MONO = themeService.fonts.mono;
 export const MAX_POWER_STACK = 6;
 
 export const POWER_KEYS: Record<string, PowerType> = {
-  FUEGO: 'fire',
-  HIELO: 'ice',
-  VIENTO: 'wind',
-  LENTO: 'slow',
+  VIRUS: 'fire',
+  CRISTAL: 'ice',
+  HACK: 'wind',
+  LAG: 'slow',
 };
 
 export const POWER_SYMBOLS: Record<PowerType, string> = {
   none: '',
-  fire: '🔥',
-  ice: '❄️',
-  wind: '💨',
-  slow: '⏱️',
+  fire: '🦠',
+  ice: '💎',
+  wind: '💻',
+  slow: '⏳',
 };
 
 export const POWER_COLORS: Record<PowerType, number> = {
@@ -57,10 +57,10 @@ export function powerTextColor(power: PowerType): string {
 
 export const POWER_NAMES: Record<PowerType, string> = {
   none: '',
-  fire: 'FUEGO',
-  ice: 'HIELO',
-  wind: 'VIENTO',
-  slow: 'LENTO',
+  fire: 'VIRUS',
+  ice: 'CRISTAL',
+  wind: 'HACK',
+  slow: 'LAG',
 };
 
 export const COLORS = {

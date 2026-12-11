@@ -295,7 +295,7 @@ export class MenuScene extends Phaser.Scene {
     this.tutorialOverlay.add(bg);
 
     const panelW = 750;
-    const panelH = 620;
+    const panelH = 650;
     const panelX = GAME_WIDTH / 2 - panelW / 2;
     const panelY = GAME_HEIGHT / 2 - panelH / 2;
 
@@ -328,12 +328,13 @@ export class MenuScene extends Phaser.Scene {
 
     const section1Bg = this.add.graphics();
     section1Bg.fillStyle(0x00ff41, 0.08);
-    section1Bg.fillRoundedRect(panelX + 20, section1Y + 25, panelW - 40, 75, 10);
+    section1Bg.fillRoundedRect(panelX + 20, section1Y + 25, panelW - 40, 105, 10);
     this.tutorialOverlay.add(section1Bg);
 
     const basics = [
       'Escribe las palabras que caen antes de que toquen la zona roja',
       'Pulsa ENTER para enviar • ¡Si fallas, la palabra acelera!',
+      'Poderes: escribe su nombre y pulsa ENTER para activarlo',
     ];
 
     let y = section1Y + 45;
@@ -356,7 +357,7 @@ export class MenuScene extends Phaser.Scene {
       y += 28;
     }
 
-    const section2Y = panelY + 205;
+    const section2Y = panelY + 235;
     const section2Header = this.add.text(panelX + 25, section2Y, '⚡ PODERES', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
@@ -366,13 +367,13 @@ export class MenuScene extends Phaser.Scene {
     this.tutorialOverlay.add(section2Header);
 
     const powers = [
-      { icon: '🔥', name: 'FUEGO', key: '1', desc: 'Destruye todas las palabras', color: '#ff6b35' },
-      { icon: '❄️', name: 'HIELO', key: '2', desc: 'Congela las palabras 5 segundos', color: '#64b5f6' },
-      { icon: '💨', name: 'VIENTO', key: '3', desc: 'Reinicia la barra LÍMITE a 0%', color: '#ba68c8' },
-      { icon: '🐌', name: 'LENTO', key: '4', desc: 'Palabras al 30% de velocidad, 5 s', color: '#ffb74d' },
+      { icon: '🦠', name: 'VIRUS', key: '1', desc: 'Destruye todas las palabras', color: '#ff6b35' },
+      { icon: '💎', name: 'CRISTAL', key: '2', desc: 'Congela las palabras 5 segundos', color: '#64b5f6' },
+      { icon: '💻', name: 'HACK', key: '3', desc: 'Reinicia la barra LÍMITE a 0%', color: '#ba68c8' },
+      { icon: '⏳', name: 'LAG', key: '4', desc: 'Palabras al 30% de velocidad, 5 s', color: '#ffb74d' },
     ];
 
-    y = section2Y + 30;
+    y = section2Y + 44;
     for (const power of powers) {
       const powerBg = this.add.graphics();
       powerBg.fillStyle(themeService.getNumber('ui.panelBorder'), 0.1);
@@ -420,8 +421,8 @@ export class MenuScene extends Phaser.Scene {
       y += 42;
     }
 
-    const section3Y = panelY + 425;
-    const section3Header = this.add.text(panelX + 25, section3Y, '🎯 OBJECTIVES', {
+    const section3Y = panelY + 455;
+    const section3Header = this.add.text(panelX + 25, section3Y, '🎯 OBJETIVOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
       color: '#00ff41',
@@ -489,17 +490,17 @@ export class MenuScene extends Phaser.Scene {
 
     const comboBg = this.add.graphics();
     comboBg.fillStyle(0x00ff41, 0.08);
-    comboBg.fillRoundedRect(panelX + 20, panelY + 525, panelW - 40, 40, 10);
+    comboBg.fillRoundedRect(panelX + 20, panelY + 555, panelW - 40, 40, 10);
     this.tutorialOverlay.add(comboBg);
 
-    const comboIcon = this.add.text(GAME_WIDTH / 2 - 180, panelY + 545, '✨', {
+    const comboIcon = this.add.text(GAME_WIDTH / 2 - 295, panelY + 575, '✨', {
       fontFamily: FONT_FAMILY,
       fontSize: '24px',
     });
     comboIcon.setOrigin(0, 0.5);
     this.tutorialOverlay.add(comboIcon);
 
-    const comboText = this.add.text(GAME_WIDTH / 2 - 150, panelY + 545, 'COMBOS: 9+ palabras = BIEN (1.2x) → 36+ = FANTÁSTICO (3x)', {
+    const comboText = this.add.text(GAME_WIDTH / 2 - 260, panelY + 575, 'COMBOS: 9+ palabras = BIEN (1.2x) → 36+ = FANTÁSTICO (3x)', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
       color: '#00ff41',
