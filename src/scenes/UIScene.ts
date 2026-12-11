@@ -437,6 +437,105 @@ export class UIScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Monitor CRT de los 2000: carcasa beige, pantalla de cristal verde con
+   * líneas de escaneo y peana. La pantalla ocupa 800x620 centrada en (0,0).
+   */
+  drawMonitor(container: Phaser.GameObjects.Container, title: string) {
+    const SW = 800;
+    const SH = 620;
+    const g = this.add.graphics();
+
+    // Peana: cuello y base
+    g.fillStyle(0x000000, 0.35);
+    g.fillEllipse(0, 478, 460, 34);
+    g.fillStyle(0x9a9686, 1);
+    g.beginPath();
+    g.moveTo(-130, 400);
+    g.lineTo(130, 400);
+    g.lineTo(165, 460);
+    g.lineTo(-165, 460);
+    g.closePath();
+    g.fillPath();
+    g.fillStyle(0xb8b4a4, 1);
+    g.fillRoundedRect(-200, 452, 400, 30, 14);
+    g.fillStyle(0xd6d2c2, 1);
+    g.fillRoundedRect(-196, 454, 392, 8, 4);
+
+    // Carcasa
+    g.fillStyle(0x6e6b5e, 1);
+    g.fillRoundedRect(-444, -354, 888, 758, 40);
+    g.fillStyle(0xb8b4a4, 1);
+    g.fillRoundedRect(-440, -350, 880, 750, 38);
+    g.fillStyle(0xd6d2c2, 1);
+    g.fillRoundedRect(-436, -346, 872, 22, 18);
+    g.fillStyle(0x9c9888, 1);
+    g.fillRoundedRect(-436, 340, 872, 56, 18);
+
+    // Marco hundido alrededor del cristal
+    g.fillStyle(0x7d7a6c, 1);
+    g.fillRoundedRect(-418, -328, 836, 656, 34);
+    g.fillStyle(0x161614, 1);
+    g.fillRoundedRect(-410, -320, 820, 640, 30);
+
+    // Cristal
+    g.fillStyle(0x000a00, 1);
+    g.fillRoundedRect(-SW / 2, -SH / 2, SW, SH, 26);
+    for (let i = 0; i < 14; i++) {
+      g.lineStyle(4, 0x00ff41, 0.05 * (1 - i / 14));
+      g.strokeRoundedRect(-SW / 2 + i * 3, -SH / 2 + i * 3, SW - i * 6, SH - i * 6, Math.max(8, 26 - i * 2));
+    }
+    g.lineStyle(1, 0x000000, 0.22);
+    for (let y = -SH / 2 + 3; y < SH / 2; y += 4) {
+      g.lineBetween(-SW / 2 + 6, y, SW / 2 - 6, y);
+    }
+    g.fillStyle(0xffffff, 0.018);
+    g.fillEllipse(-SW / 4, -SH / 2 + 90, 220, 60);
+
+    // Barra de título de la "ventana"
+    g.fillStyle(0x007a20, 1);
+    g.fillRect(-SW / 2 + 14, -SH / 2 + 12, SW - 28, 26);
+    g.fillStyle(0x00ff41, 1);
+    for (let i = 0; i < 3; i++) {
+      g.fillRect(SW / 2 - 30 - i * 22, -SH / 2 + 18, 14, 14);
+    }
+    g.lineStyle(1, 0x00ff41, 0.35);
+    g.strokeRect(-SW / 2 + 14, -SH / 2 + 12, SW - 28, SH - 24);
+
+    // Mentón: botón de encendido, LED y rejilla
+    g.fillStyle(0x6e6b5e, 1);
+    g.fillRoundedRect(332, 352, 34, 22, 5);
+    g.fillStyle(0xd6d2c2, 1);
+    g.fillRoundedRect(334, 354, 30, 16, 4);
+    g.fillStyle(0x00ff41, 0.35);
+    g.fillCircle(396, 363, 11);
+    g.fillStyle(0x00ff41, 1);
+    g.fillCircle(396, 363, 5);
+    g.lineStyle(2, 0x77735f, 1);
+    for (let i = 0; i < 6; i++) {
+      g.lineBetween(-60 + i * 14, 356, -60 + i * 14, 372);
+    }
+    container.add(g);
+
+    const brand = this.add.text(-410, 362, 'CODEMANIAC', {
+      fontFamily: FONT_FAMILY,
+      fontSize: '18px',
+      color: '#4f4c40',
+      fontStyle: 'bold',
+    });
+    brand.setOrigin(0, 0.5);
+    container.add(brand);
+
+    const titleText = this.add.text(-SW / 2 + 24, -SH / 2 + 25, `C:\\CODEMANIAC\\${title}`, {
+      fontFamily: FONT_FAMILY,
+      fontSize: '14px',
+      color: '#000a00',
+      fontStyle: 'bold',
+    });
+    titleText.setOrigin(0, 0.5);
+    container.add(titleText);
+  }
+
   async showGameOver() {
     if (this.gameOverOverlay) return;
 
@@ -469,47 +568,10 @@ export class UIScene extends Phaser.Scene {
 
     const scrollX = GAME_WIDTH / 2;
     const scrollY = GAME_HEIGHT / 2;
-    const scrollW = 480;
-    const scrollH = 500;
 
     const scrollContainer = this.add.container(scrollX, scrollY);
     
-    const scrollBg = this.add.graphics();
-    scrollBg.fillStyle(0x021002, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 5, -scrollH / 2 - 5, scrollW + 10, scrollH + 10, 18);
-    
-    scrollBg.fillStyle(0x000a00, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2, -scrollH / 2, scrollW, scrollH, 15);
-    
-    scrollBg.fillStyle(0x03180a, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2 + 8, -scrollH / 2 + 8, scrollW - 16, scrollH - 16, 12);
-    
-    scrollBg.fillStyle(0x0a3a14, 0.4);
-    scrollBg.fillRect(-scrollW / 2 + 15, -scrollH / 2 + 15, scrollW - 30, 50);
-    scrollBg.fillRect(-scrollW / 2 + 15, scrollH / 2 - 65, scrollW - 30, 50);
-    
-    scrollBg.fillStyle(0x00a02c, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 28, -scrollH / 2 - 18, scrollW + 56, 38, 14);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 28, scrollH / 2 - 20, scrollW + 56, 38, 14);
-    
-    scrollBg.lineStyle(1, 0x00ff41, 0.4);
-    scrollBg.strokeRoundedRect(-scrollW / 2 + 20, -scrollH / 2 + 30, scrollW - 40, scrollH - 60, 10);
-    
-    scrollBg.lineStyle(1, 0x00ff41, 0.2);
-    for (let i = 1; i < 4; i++) {
-      const y = -scrollH / 2 + 30 + (scrollH - 60) / 4 * i;
-      scrollBg.lineBetween(-scrollW / 2 + 30, y, scrollW / 2 - 30, y);
-    }
-    
-    scrollContainer.add(scrollBg);
-    
-    const cornerDecor = this.add.graphics();
-    cornerDecor.fillStyle(0x8b0000, 0.6);
-    cornerDecor.fillCircle(-scrollW / 2 + 35, -scrollH / 2 + 45, 6);
-    cornerDecor.fillCircle(scrollW / 2 - 35, -scrollH / 2 + 45, 6);
-    cornerDecor.fillCircle(-scrollW / 2 + 35, scrollH / 2 - 45, 6);
-    cornerDecor.fillCircle(scrollW / 2 - 35, scrollH / 2 - 45, 6);
-    scrollContainer.add(cornerDecor);
+    this.drawMonitor(scrollContainer, 'FIN_DEL_JUEGO.exe');
 
     const skull = this.add.text(0, -180, '💀', {
       fontSize: '50px',
@@ -775,63 +837,10 @@ export class UIScene extends Phaser.Scene {
 
     const scrollX = GAME_WIDTH / 2;
     const scrollY = GAME_HEIGHT / 2;
-    const scrollW = 500;
-    const scrollH = 580;
 
     const scrollContainer = this.add.container(scrollX, scrollY);
     
-    const scrollBg = this.add.graphics();
-    scrollBg.fillStyle(0x021002, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 5, -scrollH / 2 - 5, scrollW + 10, scrollH + 10, 18);
-    
-    scrollBg.fillStyle(0x000a00, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2, -scrollH / 2, scrollW, scrollH, 15);
-    
-    scrollBg.fillStyle(0x03180a, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2 + 8, -scrollH / 2 + 8, scrollW - 16, scrollH - 16, 12);
-    
-    scrollBg.fillStyle(0x0a3a14, 0.4);
-    scrollBg.fillRect(-scrollW / 2 + 15, -scrollH / 2 + 15, scrollW - 30, 50);
-    scrollBg.fillRect(-scrollW / 2 + 15, scrollH / 2 - 65, scrollW - 30, 50);
-    
-    scrollBg.fillStyle(0x00a02c, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 28, -scrollH / 2 - 18, scrollW + 56, 38, 14);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 28, scrollH / 2 - 20, scrollW + 56, 38, 14);
-    
-    scrollBg.fillStyle(0x007a20, 1);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 22, -scrollH / 2 - 12, scrollW + 44, 26, 10);
-    scrollBg.fillRoundedRect(-scrollW / 2 - 22, scrollH / 2 - 14, scrollW + 44, 26, 10);
-    
-    scrollBg.fillStyle(0x00ff41, 0.3);
-    scrollBg.fillCircle(-scrollW / 2 - 5, -scrollH / 2 + 1, 14);
-    scrollBg.fillCircle(scrollW / 2 + 5, -scrollH / 2 + 1, 14);
-    scrollBg.fillCircle(-scrollW / 2 - 5, scrollH / 2 - 1, 14);
-    scrollBg.fillCircle(scrollW / 2 + 5, scrollH / 2 - 1, 14);
-    
-    scrollBg.fillStyle(0x00ff41, 1);
-    scrollBg.fillCircle(-scrollW / 2 - 5, -scrollH / 2 + 1, 8);
-    scrollBg.fillCircle(scrollW / 2 + 5, -scrollH / 2 + 1, 8);
-    scrollBg.fillCircle(-scrollW / 2 - 5, scrollH / 2 - 1, 8);
-    scrollBg.fillCircle(scrollW / 2 + 5, scrollH / 2 - 1, 8);
-    
-    scrollBg.lineStyle(1, 0x00ff41, 0.4);
-    scrollBg.strokeRoundedRect(-scrollW / 2 + 20, -scrollH / 2 + 30, scrollW - 40, scrollH - 60, 10);
-    
-    scrollBg.lineStyle(1, 0x00ff41, 0.2);
-    for (let i = 1; i < 4; i++) {
-      const y = -scrollH / 2 + 30 + (scrollH - 60) / 4 * i;
-      scrollBg.lineBetween(-scrollW / 2 + 30, y, scrollW / 2 - 30, y);
-    }
-    
-    scrollContainer.add(scrollBg);
-    
-    const cornerDecor = this.add.graphics();
-    cornerDecor.fillStyle(0x00ff41, 0.5);
-    cornerDecor.fillCircle(-scrollW / 2 + 35, -scrollH / 2 + 45, 6);
-    cornerDecor.fillCircle(scrollW / 2 - 35, -scrollH / 2 + 45, 6);
-    cornerDecor.fillCircle(-scrollW / 2 + 35, scrollH / 2 - 45, 6);
-    cornerDecor.fillCircle(scrollW / 2 - 35, scrollH / 2 - 45, 6);
-    scrollContainer.add(cornerDecor);
+    this.drawMonitor(scrollContainer, 'NIVEL_COMPLETADO.exe');
 
     const gameScene = this.scene.get('GameScene') as GameScene;
     const currentScore = gameScene.score;
