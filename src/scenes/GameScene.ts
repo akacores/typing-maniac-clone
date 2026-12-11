@@ -322,7 +322,7 @@ export class GameScene extends Phaser.Scene {
       y = GAME_HEIGHT / 2;
     }
 
-    const missText = this.add.text(x, y, 'MISS', {
+    const missText = this.add.text(x, y, 'FALLO', {
       fontFamily: FONT_FAMILY,
       fontSize: '36px',
       color: themeService.getText('text.danger'),
@@ -682,7 +682,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   showMissPopup(x: number, y: number) {
-    const missText = this.add.text(x, y, 'MISS', {
+    const missText = this.add.text(x, y, 'FALLO', {
       fontFamily: FONT_FAMILY,
       fontSize: '36px',
       color: themeService.getText('text.danger'),

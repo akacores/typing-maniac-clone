@@ -20,7 +20,7 @@ export class CountdownScene extends Phaser.Scene {
     this.createFadeOverlay();
     this.createRing();
 
-    const getReadyText = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 150, 'GET READY', {
+    const getReadyText = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 150, 'PREPARADO', {
       fontFamily: FONT_FAMILY,
       fontSize: '32px',
       color: themeService.getText('text.secondary'),
@@ -40,7 +40,7 @@ export class CountdownScene extends Phaser.Scene {
       { text: '3', duration: 900 },
       { text: '2', duration: 900 },
       { text: '1', duration: 900 },
-      { text: 'GO!', duration: 600, isFinal: true },
+      { text: '¡YA!', duration: 600, isFinal: true },
     ];
 
     let currentIndex = 0;

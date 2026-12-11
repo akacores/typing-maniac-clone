@@ -46,7 +46,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     skull.setOrigin(0.5, 0.5);
     this.add(skull);
 
-    const gameOverText = scene.add.text(GAME_WIDTH / 2, panelY + 165, 'GAME OVER', {
+    const gameOverText = scene.add.text(GAME_WIDTH / 2, panelY + 165, 'FIN DEL JUEGO', {
       fontFamily: FONT_FAMILY,
       fontSize: '56px',
       color: '#ff4444',
@@ -55,7 +55,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     gameOverText.setOrigin(0.5, 0.5);
     this.add(gameOverText);
 
-    const scoreLabel = scene.add.text(GAME_WIDTH / 2, panelY + 240, 'SCORE', {
+    const scoreLabel = scene.add.text(GAME_WIDTH / 2, panelY + 240, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '20px',
       color: '#7ab8b8',
@@ -72,7 +72,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     scoreValue.setOrigin(0.5, 0.5);
     this.add(scoreValue);
 
-    const highScoreLabel = scene.add.text(GAME_WIDTH / 2, panelY + 350, 'HIGH SCORE', {
+    const highScoreLabel = scene.add.text(GAME_WIDTH / 2, panelY + 350, 'RÉCORD', {
       fontFamily: FONT_FAMILY,
       fontSize: '20px',
       color: '#7ab8b8',
@@ -90,7 +90,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     this.add(highScoreValue);
 
     if (data.isNewHighScore) {
-      const newRecordText = scene.add.text(GAME_WIDTH / 2, panelY + 320, '🏆 NEW RECORD!', {
+      const newRecordText = scene.add.text(GAME_WIDTH / 2, panelY + 320, '🏆 ¡NUEVO RÉCORD!', {
         fontFamily: FONT_FAMILY,
         fontSize: '24px',
         color: '#ffd700',
@@ -103,7 +103,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     }
 
     const restartBtn = new Button(scene, {
-      text: 'PRESS SPACE TO RESTART',
+      text: 'PULSA ESPACIO PARA REINICIAR',
       x: GAME_WIDTH / 2,
       y: panelY + panelH - 50,
       width: 300,

@@ -61,13 +61,13 @@ export class SettingsScene extends Phaser.Scene {
   
     const settings = audioService.getSettings();
   
-    this.createSlider(centerX, centerY - 65, 'MASTER', settings.masterVolume, 'master');
-    this.createSlider(centerX, centerY + 5, 'EFFECTS', settings.sfxVolume, 'sfx');
-    this.createSlider(centerX, centerY + 75, 'MUSIC', settings.musicVolume, 'music');
+    this.createSlider(centerX, centerY - 65, 'GENERAL', settings.masterVolume, 'master');
+    this.createSlider(centerX, centerY + 5, 'EFECTOS', settings.sfxVolume, 'sfx');
+    this.createSlider(centerX, centerY + 75, 'MÚSICA', settings.musicVolume, 'music');
 
     this.createMuteButton(centerX, centerY + 145);
 
-    const closeText = this.add.text(centerX, centerY + panelH / 2 - 25, 'Press ESC or click anywhere to close', {
+    const closeText = this.add.text(centerX, centerY + panelH / 2 - 25, 'Pulsa ESC o haz clic para cerrar', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: themeService.getText('text.secondary'),
@@ -187,7 +187,7 @@ export class SettingsScene extends Phaser.Scene {
     drawButton(muted, false);
 
     const icon = muted ? '🔇' : '🔊';
-    const text = this.add.text(x, y, `${icon} ${muted ? 'UNMUTE' : 'MUTE ALL'}`, {
+    const text = this.add.text(x, y, `${icon} ${muted ? 'ACTIVAR' : 'SILENCIAR'}`, {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
       color: muted ? '#ff6b6b' : themeService.getText('game.wordText'),
@@ -204,7 +204,7 @@ export class SettingsScene extends Phaser.Scene {
     hitArea.on('pointerdown', () => {
       currentMuted = audioService.toggleMute();
       drawButton(currentMuted, true);
-      text.setText(`${currentMuted ? '🔇' : '🔊'} ${currentMuted ? 'UNMUTE' : 'MUTE ALL'}`);
+      text.setText(`${currentMuted ? '🔇' : '🔊'} ${currentMuted ? 'ACTIVAR' : 'SILENCIAR'}`);
       text.setColor(currentMuted ? '#ff6b6b' : themeService.getText('game.wordText'));
     });
   }

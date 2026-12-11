@@ -57,7 +57,7 @@ export class MenuScene extends Phaser.Scene {
 
     const user = authService.getUser();
     if (user) {
-      const userText = this.add.text(centerX, centerY - 80, `Welcome, ${user.name}!`, {
+      const userText = this.add.text(centerX, centerY - 80, `¡Bienvenido, ${user.name}!`, {
         fontFamily: FONT_FAMILY,
         fontSize: '22px',
         color: themeService.getText('text.secondary'),
@@ -86,7 +86,7 @@ export class MenuScene extends Phaser.Scene {
     const playHitArea = this.add.rectangle(centerX, playButtonY, playButtonW, playButtonH, 0x000000, 0);
     playHitArea.setInteractive({ useHandCursor: true });
 
-    const playText = this.add.text(centerX, playButtonY, '▶  PLAY', {
+    const playText = this.add.text(centerX, playButtonY, '▶  JUGAR', {
       fontFamily: FONT_FAMILY,
       fontSize: '42px',
       color: '#ffffff',
@@ -126,12 +126,12 @@ export class MenuScene extends Phaser.Scene {
       this.showTutorial();
     });
 
-    this.createSecondaryButton(columnX, startY + secondaryButtonH + buttonSpacing, secondaryButtonW, secondaryButtonH, '🏆 SCORES', () => {
+    this.createSecondaryButton(columnX, startY + secondaryButtonH + buttonSpacing, secondaryButtonW, secondaryButtonH, '🏆 RANKING', () => {
       audioService.playButtonClick();
       this.showLeaderboard();
     });
 
-    this.createSecondaryButton(columnX, startY + (secondaryButtonH + buttonSpacing) * 2, secondaryButtonW, secondaryButtonH, '⚙️ SETTINGS', () => {
+    this.createSecondaryButton(columnX, startY + (secondaryButtonH + buttonSpacing) * 2, secondaryButtonW, secondaryButtonH, '⚙️ AJUSTES', () => {
       audioService.playButtonClick();
       trackSettingsView();
       this.scene.pause();
@@ -149,7 +149,7 @@ export class MenuScene extends Phaser.Scene {
       logoutBg.lineStyle(1, themeService.getNumber('accent.danger'), 0.5);
       logoutBg.strokeRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
 
-      const logoutText = this.add.text(centerX, logoutY, '🚪 Sign Out', {
+      const logoutText = this.add.text(centerX, logoutY, '🚪 Cerrar sesión', {
         fontFamily: FONT_FAMILY,
         fontSize: '18px',
         color: themeService.getText('text.secondary'),
@@ -314,7 +314,7 @@ export class MenuScene extends Phaser.Scene {
     }
     this.tutorialOverlay.add(panel);
 
-    const title = this.add.text(GAME_WIDTH / 2, panelY + 35, '📖 HOW TO PLAY', {
+    const title = this.add.text(GAME_WIDTH / 2, panelY + 35, '📖 CÓMO JUGAR', {
       fontFamily: FONT_FAMILY,
       fontSize: '36px',
       color: themeService.getText('text.primary'),
@@ -324,7 +324,7 @@ export class MenuScene extends Phaser.Scene {
     this.tutorialOverlay.add(title);
 
     const section1Y = panelY + 85;
-    const section1Header = this.add.text(panelX + 25, section1Y, '⌨️ BASICS', {
+    const section1Header = this.add.text(panelX + 25, section1Y, '⌨️ BÁSICO', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
       color: '#4fc3f7',
@@ -338,8 +338,8 @@ export class MenuScene extends Phaser.Scene {
     this.tutorialOverlay.add(section1Bg);
 
     const basics = [
-      'Type falling words before they hit the red zone',
-      'Press ENTER to submit • Wrong submission speeds up the word!',
+      'Escribe las palabras que caen antes de que toquen la zona roja',
+      'Pulsa ENTER para enviar • ¡Si fallas, la palabra acelera!',
     ];
 
     let y = section1Y + 45;
@@ -363,7 +363,7 @@ export class MenuScene extends Phaser.Scene {
     }
 
     const section2Y = panelY + 205;
-    const section2Header = this.add.text(panelX + 25, section2Y, '⚡ POWER-UPS', {
+    const section2Header = this.add.text(panelX + 25, section2Y, '⚡ PODERES', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
       color: '#ffd700',
@@ -372,10 +372,10 @@ export class MenuScene extends Phaser.Scene {
     this.tutorialOverlay.add(section2Header);
 
     const powers = [
-      { icon: '🔥', name: 'FIRE', key: '1', desc: 'Destroy all words on screen', color: '#ff6b35' },
-      { icon: '❄️', name: 'ICE', key: '2', desc: 'Freeze all words for 5 seconds', color: '#64b5f6' },
-      { icon: '💨', name: 'WIND', key: '3', desc: 'Reset LIMIT bar to 0%', color: '#ba68c8' },
-      { icon: '🐌', name: 'SLOW', key: '4', desc: 'Slow words to 30% for 5 seconds', color: '#ffb74d' },
+      { icon: '🔥', name: 'FUEGO', key: '1', desc: 'Destruye todas las palabras', color: '#ff6b35' },
+      { icon: '❄️', name: 'HIELO', key: '2', desc: 'Congela las palabras 5 segundos', color: '#64b5f6' },
+      { icon: '💨', name: 'VIENTO', key: '3', desc: 'Reinicia la barra LÍMITE a 0%', color: '#ba68c8' },
+      { icon: '🐌', name: 'LENTO', key: '4', desc: 'Palabras al 30% de velocidad, 5 s', color: '#ffb74d' },
     ];
 
     y = section2Y + 30;
@@ -447,7 +447,7 @@ export class MenuScene extends Phaser.Scene {
     progressIcon.setOrigin(0, 0.5);
     this.tutorialOverlay.add(progressIcon);
 
-    const progressTitle = this.add.text(panelX + 80, section3Y + 45, 'PROGRESS', {
+    const progressTitle = this.add.text(panelX + 80, section3Y + 45, 'PROGRESO', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
       color: '#2ecc71',
@@ -456,7 +456,7 @@ export class MenuScene extends Phaser.Scene {
     progressTitle.setOrigin(0, 0.5);
     this.tutorialOverlay.add(progressTitle);
 
-    const progressDesc = this.add.text(panelX + 80, section3Y + 70, 'Fill to 100% to level up!', {
+    const progressDesc = this.add.text(panelX + 80, section3Y + 70, '¡Llena al 100% para subir de nivel!', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: themeService.getText('text.secondary'),
@@ -476,7 +476,7 @@ export class MenuScene extends Phaser.Scene {
     limitIcon.setOrigin(0, 0.5);
     this.tutorialOverlay.add(limitIcon);
 
-    const limitTitle = this.add.text(panelX + 85 + (panelW - 50) / 2 + 10, section3Y + 45, 'LIMIT', {
+    const limitTitle = this.add.text(panelX + 85 + (panelW - 50) / 2 + 10, section3Y + 45, 'LÍMITE', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
       color: '#ff4444',
@@ -485,7 +485,7 @@ export class MenuScene extends Phaser.Scene {
     limitTitle.setOrigin(0, 0.5);
     this.tutorialOverlay.add(limitTitle);
 
-    const limitDesc = this.add.text(panelX + 85 + (panelW - 50) / 2 + 10, section3Y + 70, '100% = GAME OVER!', {
+    const limitDesc = this.add.text(panelX + 85 + (panelW - 50) / 2 + 10, section3Y + 70, '100% = ¡FIN DEL JUEGO!', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: themeService.getText('text.secondary'),
@@ -505,7 +505,7 @@ export class MenuScene extends Phaser.Scene {
     comboIcon.setOrigin(0, 0.5);
     this.tutorialOverlay.add(comboIcon);
 
-    const comboText = this.add.text(GAME_WIDTH / 2 - 150, panelY + 545, 'COMBOS: 9+ words = GOOD (1.2x) → 36+ words = FANTASTIC (3x)', {
+    const comboText = this.add.text(GAME_WIDTH / 2 - 150, panelY + 545, 'COMBOS: 9+ palabras = BIEN (1.2x) → 36+ = FANTÁSTICO (3x)', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
       color: '#ffd700',
@@ -514,7 +514,7 @@ export class MenuScene extends Phaser.Scene {
     comboText.setOrigin(0, 0.5);
     this.tutorialOverlay.add(comboText);
 
-    const closeText = this.add.text(GAME_WIDTH / 2, panelY + panelH - 30, 'Press ESC or click anywhere to close', {
+    const closeText = this.add.text(GAME_WIDTH / 2, panelY + panelH - 30, 'Pulsa ESC o haz clic para cerrar', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
       color: themeService.getText('text.secondary'),
@@ -590,7 +590,7 @@ export class MenuScene extends Phaser.Scene {
     }
     this.leaderboardOverlay.add(panel);
 
-    const titleText = isGlobal ? '🏆 GLOBAL LEADERBOARD 🏆' : '🏆 LOCAL LEADERBOARD 🏆';
+    const titleText = isGlobal ? '🏆 RANKING GLOBAL 🏆' : '🏆 RANKING LOCAL 🏆';
     const title = this.add.text(GAME_WIDTH / 2, panelY + 35, titleText, {
       fontFamily: FONT_FAMILY,
       fontSize: '32px',
@@ -606,7 +606,7 @@ export class MenuScene extends Phaser.Scene {
     headerBg.fillRoundedRect(panelX + 15, headerY - 15, panelW - 30, 35, 8);
     this.leaderboardOverlay.add(headerBg);
 
-    const rankHeader = this.add.text(panelX + 45, headerY, 'RANK', {
+    const rankHeader = this.add.text(panelX + 45, headerY, 'PUESTO', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: '#ffd700',
@@ -615,7 +615,7 @@ export class MenuScene extends Phaser.Scene {
     rankHeader.setOrigin(0.5, 0.5);
     this.leaderboardOverlay.add(rankHeader);
 
-    const playerHeader = this.add.text(panelX + 140, headerY, 'PLAYER', {
+    const playerHeader = this.add.text(panelX + 140, headerY, 'JUGADOR', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: '#ffd700',
@@ -624,7 +624,7 @@ export class MenuScene extends Phaser.Scene {
     playerHeader.setOrigin(0, 0.5);
     this.leaderboardOverlay.add(playerHeader);
 
-    const scoreHeader = this.add.text(panelX + panelW - 140, headerY, 'SCORE', {
+    const scoreHeader = this.add.text(panelX + panelW - 140, headerY, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: '#ffd700',
@@ -633,7 +633,7 @@ export class MenuScene extends Phaser.Scene {
     scoreHeader.setOrigin(0.5, 0.5);
     this.leaderboardOverlay.add(scoreHeader);
 
-    const levelHeader = this.add.text(panelX + panelW - 50, headerY, 'LVL', {
+    const levelHeader = this.add.text(panelX + panelW - 50, headerY, 'NIV', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: '#ffd700',
@@ -650,7 +650,7 @@ export class MenuScene extends Phaser.Scene {
     const hasData = isGlobal ? this.leaderboardData.length > 0 : this.localLeaderboardData.length > 0;
 
     if (!hasData) {
-      const noScores = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'No scores yet! Be the first!', {
+      const noScores = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2, '¡Aún no hay puntuaciones! ¡Sé el primero!', {
         fontFamily: FONT_FAMILY,
         fontSize: '24px',
         color: themeService.getText('text.secondary'),
@@ -852,7 +852,7 @@ export class MenuScene extends Phaser.Scene {
       this.leaderboardOverlay.add(levelLabel);
     }
 
-    const closeText = this.add.text(GAME_WIDTH / 2, panelY + panelH - 35, 'Press ESC or click anywhere to close', {
+    const closeText = this.add.text(GAME_WIDTH / 2, panelY + panelH - 35, 'Pulsa ESC o haz clic para cerrar', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
       color: themeService.getText('text.secondary'),
@@ -919,7 +919,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   getRandomWord(): string {
-    const words = ['TYPE', 'FAST', 'WORDS', 'MANIAC', 'SPEED', 'QUICK', 'LETTERS', 'KEYS', 'RUSH', 'SCORE'];
+    const words = ['TYPE', 'FAST', 'WORDS', 'MANIAC', 'SPEED', 'QUICK', 'LETTERS', 'KEYS', 'RUSH', 'PUNTOS'];
     return words[Math.floor(Math.random() * words.length)];
   }
 
@@ -936,7 +936,7 @@ export class MenuScene extends Phaser.Scene {
       githubIcon.setDisplaySize(18, 18);
       githubIcon.setAlpha(0.7);
 
-      const footerText = this.add.text(centerX - 40, footerY, 'Made by halfguru', {
+      const footerText = this.add.text(centerX - 40, footerY, 'Hecho por halfguru', {
         fontFamily: FONT_FAMILY,
         fontSize: '14px',
         color: themeService.getText('text.secondary'),

@@ -40,10 +40,10 @@ export const POWER_COLORS: Record<PowerType, number> = {
 
 export const POWER_NAMES: Record<PowerType, string> = {
   none: '',
-  fire: 'FIRE',
-  ice: 'ICE',
-  wind: 'WIND',
-  slow: 'SLOW',
+  fire: 'FUEGO',
+  ice: 'HIELO',
+  wind: 'VIENTO',
+  slow: 'LENTO',
 };
 
 export const COLORS = {

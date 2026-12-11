@@ -31,22 +31,22 @@
     "levels": [
       {
         "minWords": 9,
-        "text": "GOOD",
+        "text": "BIEN",
         "multiplier": 1.2
       },
       {
         "minWords": 18,
-        "text": "GREAT",
+        "text": "GENIAL",
         "multiplier": 1.5
       },
       {
         "minWords": 27,
-        "text": "PERFECT",
+        "text": "PERFECTO",
         "multiplier": 2.0
       },
       {
         "minWords": 36,
-        "text": "FANTASTIC",
+        "text": "FANTÁSTICO",
         "multiplier": 3.0
       }
     ]

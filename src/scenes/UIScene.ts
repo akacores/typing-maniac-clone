@@ -158,7 +158,7 @@ export class UIScene extends Phaser.Scene {
     levelBox.fillStyle(themeService.getNumber('ui.panelBorder'), 0.08);
     levelBox.fillRoundedRect(boxX + 4, 54, boxWidth - 8, 45, 8);
 
-    const levelLabel = this.add.text(centerX, 75, 'LEVEL', {
+    const levelLabel = this.add.text(centerX, 75, 'NIVEL', {
       fontFamily: FONT_FAMILY,
       fontSize: '24px',
       color: themeService.getText('text.secondary'),
@@ -182,7 +182,7 @@ export class UIScene extends Phaser.Scene {
     scoreBox.fillStyle(themeService.getNumber('accent.warning'), 0.08);
     scoreBox.fillRoundedRect(boxX + 4, 184, boxWidth - 8, 55, 8);
 
-    const scoreLabel = this.add.text(centerX, 205, 'SCORE', {
+    const scoreLabel = this.add.text(centerX, 205, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '24px',
       color: '#cc8866',
@@ -198,7 +198,7 @@ export class UIScene extends Phaser.Scene {
     this.scoreText.setOrigin(0.5, 0.5);
     this.scoreText.setShadow(0, 0, '#ff6b35', 10, true, true);
 
-    const specialLabel = this.add.text(centerX, 340, 'SPECIAL', {
+    const specialLabel = this.add.text(centerX, 340, 'ESPECIAL', {
       fontFamily: FONT_FAMILY,
       fontSize: '24px',
       color: themeService.getText('text.secondary'),
@@ -268,7 +268,7 @@ export class UIScene extends Phaser.Scene {
       fillColor: themeService.getNumber('accent.danger'),
       glowColor: themeService.getNumber('game.dangerGlow'),
       bgColor: themeService.getNumber('bg.slot'),
-      label: 'LIMIT',
+      label: 'LÍMITE',
       showValue: true,
       orientation: 'vertical',
       style: 'elaborate',
@@ -521,7 +521,7 @@ export class UIScene extends Phaser.Scene {
     skull.setScale(0);
     scrollContainer.add(skull);
 
-    const gameOverText = this.add.text(0, -115, 'GAME OVER', {
+    const gameOverText = this.add.text(0, -115, 'FIN DEL JUEGO', {
       fontFamily: FONT_FAMILY,
       fontSize: '38px',
       color: '#cc4422',
@@ -547,7 +547,7 @@ export class UIScene extends Phaser.Scene {
     divider3.lineBetween(-160, 120, 160, 120);
     scrollContainer.add(divider3);
 
-    const scoreLabel = this.add.text(-60, -40, 'SCORE', {
+    const scoreLabel = this.add.text(-60, -40, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '22px',
       color: '#a08060',
@@ -566,7 +566,7 @@ export class UIScene extends Phaser.Scene {
     scoreValue.setAlpha(0);
     scrollContainer.add(scoreValue);
 
-    const levelLabel = this.add.text(-60, 15, 'LEVEL', {
+    const levelLabel = this.add.text(-60, 15, 'NIVEL', {
       fontFamily: FONT_FAMILY,
       fontSize: '22px',
       color: '#a08060',
@@ -585,7 +585,7 @@ export class UIScene extends Phaser.Scene {
     levelValue.setAlpha(0);
     scrollContainer.add(levelValue);
 
-    const highScoreLabel = this.add.text(0, 80, 'HIGH SCORE', {
+    const highScoreLabel = this.add.text(0, 80, 'RÉCORD', {
       fontFamily: FONT_FAMILY,
       fontSize: '22px',
       color: '#a08060',
@@ -606,7 +606,7 @@ export class UIScene extends Phaser.Scene {
 
     let newRecordText: Phaser.GameObjects.Text | null = null;
     if (isNewHighScore) {
-      newRecordText = this.add.text(0, 155, '★ NEW RECORD ★', {
+      newRecordText = this.add.text(0, 155, '★ NUEVO RÉCORD ★', {
         fontFamily: FONT_FAMILY,
         fontSize: '20px',
         color: '#ffd700',
@@ -616,7 +616,7 @@ export class UIScene extends Phaser.Scene {
       newRecordText.setAlpha(0);
       scrollContainer.add(newRecordText);
     } else if (globalRank !== null && globalRank <= 10) {
-      newRecordText = this.add.text(0, 155, `★ GLOBAL RANK #${globalRank} / ${totalPlayers} ★`, {
+      newRecordText = this.add.text(0, 155, `★ PUESTO GLOBAL #${globalRank} / ${totalPlayers} ★`, {
         fontFamily: FONT_FAMILY,
         fontSize: '18px',
         color: '#c9a060',
@@ -627,7 +627,7 @@ export class UIScene extends Phaser.Scene {
       scrollContainer.add(newRecordText);
     }
 
-    const restartText = this.add.text(0, 170, 'SPACE - Restart', {
+    const restartText = this.add.text(0, 170, 'ESPACIO - Reiniciar', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
       color: '#a08060',
@@ -636,7 +636,7 @@ export class UIScene extends Phaser.Scene {
     restartText.setAlpha(0);
     scrollContainer.add(restartText);
 
-    const menuText = this.add.text(0, 200, 'ESC - Main Menu', {
+    const menuText = this.add.text(0, 200, 'ESC - Menú principal', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
       color: '#a08060',
@@ -843,7 +843,7 @@ export class UIScene extends Phaser.Scene {
     const bonusTotal = gameScene.calculateLevelTotal();
     const finalScore = currentScore + bonusTotal;
 
-    const titleText = this.add.text(0, -200, 'LEVEL COMPLETE!', {
+    const titleText = this.add.text(0, -200, '¡NIVEL COMPLETADO!', {
       fontFamily: FONT_FAMILY,
       fontSize: '36px',
       color: '#ffd700',
@@ -859,8 +859,8 @@ export class UIScene extends Phaser.Scene {
     scrollContainer.add(divider);
 
     const stats: { label: string; value: number; suffix: string; y: number }[] = [
-      { label: 'Accuracy', value: accuracy, suffix: '%', y: -80 },
-      { label: errorFree ? 'Error Free' : 'Errors', value: -1, suffix: errorFree ? '✅' : '❌', y: -20 },
+      { label: 'Precisión', value: accuracy, suffix: '%', y: -80 },
+      { label: errorFree ? 'Sin errores' : 'Errores', value: -1, suffix: errorFree ? '✅' : '❌', y: -20 },
       { label: 'Bonus', value: accBonus, suffix: '', y: 40 },
     ];
 
@@ -919,7 +919,7 @@ export class UIScene extends Phaser.Scene {
     divider2.lineBetween(-180, 120, 180, 120);
     scrollContainer.add(divider2);
 
-    const totalLabel = this.add.text(0, 160, 'TOTAL SCORE', {
+    const totalLabel = this.add.text(0, 160, 'PUNTUACIÓN TOTAL', {
       fontFamily: FONT_FAMILY,
       fontSize: '26px',
       color: '#a08060',
@@ -951,7 +951,7 @@ export class UIScene extends Phaser.Scene {
       this.levelCompleteTweens.push(this.levelCompleteTween);
     });
 
-    const continueText = this.add.text(0, 250, 'ENTER - Continue', {
+    const continueText = this.add.text(0, 250, 'ENTER - Continuar', {
       fontFamily: FONT_FAMILY,
       fontSize: '20px',
       color: '#ffd700',

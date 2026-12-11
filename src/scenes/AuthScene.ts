@@ -82,14 +82,14 @@ export class AuthScene extends Phaser.Scene {
       panel.strokeRoundedRect(panelX + i, panelY + i, panelW - i * 2, panelH - i * 2, 20 - i);
     }
 
-    const subtitle = this.add.text(centerX, panelY + 35, 'Sign in to compete', {
+    const subtitle = this.add.text(centerX, panelY + 35, 'Inicia sesión para competir', {
       fontFamily: FONT_FAMILY,
       fontSize: '26px',
       color: themeService.getText('text.secondary'),
     });
     subtitle.setOrigin(0.5, 0.5);
 
-    this.createOAuthButton(centerX, panelY + 85, 'Continue with Google', 0xdb4437, 'google-icon', async () => {
+    this.createOAuthButton(centerX, panelY + 85, 'Continuar con Google', 0xdb4437, 'google-icon', async () => {
       if (this.loading) return;
       this.loading = true;
       this.showLoading();
@@ -97,11 +97,11 @@ export class AuthScene extends Phaser.Scene {
       if (!result.success) {
         this.loading = false;
         this.hideLoading();
-        this.showError(result.error || 'Sign in failed');
+        this.showError(result.error || 'Error al iniciar sesión');
       }
     });
 
-    this.createOAuthButton(centerX, panelY + 150, 'Continue with Facebook', 0x1877f2, 'facebook-icon', async () => {
+    this.createOAuthButton(centerX, panelY + 150, 'Continuar con Facebook', 0x1877f2, 'facebook-icon', async () => {
       if (this.loading) return;
       this.loading = true;
       this.showLoading();
@@ -109,7 +109,7 @@ export class AuthScene extends Phaser.Scene {
       if (!result.success) {
         this.loading = false;
         this.hideLoading();
-        this.showError(result.error || 'Sign in failed');
+        this.showError(result.error || 'Error al iniciar sesión');
       }
     });
 
@@ -128,16 +128,16 @@ export class AuthScene extends Phaser.Scene {
     this.createGuestButton(centerX, panelY + 260, async () => {
       if (this.loading) return;
       this.loading = true;
-      this.showLoading('Creating guest account...');
+      this.showLoading('Creando cuenta de invitado...');
       const result = await authService.signInAnonymously();
       if (!result.success) {
         this.loading = false;
         this.hideLoading();
-        this.showError(result.error || 'Failed to create guest account');
+        this.showError(result.error || 'No se pudo crear la cuenta de invitado');
       }
     });
 
-    const guestNote = this.add.text(centerX, panelY + panelH - 25, 'Guest scores are saved to leaderboard', {
+    const guestNote = this.add.text(centerX, panelY + panelH - 25, 'Las puntuaciones de invitado se guardan en el ranking', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: themeService.getText('text.secondary'),
@@ -235,7 +235,7 @@ export class AuthScene extends Phaser.Scene {
     });
   }
 
-  showLoading(message = 'Signing in...') {
+  showLoading(message = 'Iniciando sesión...') {
     const centerX = GAME_WIDTH / 2;
     const centerY = GAME_HEIGHT / 2;
 
