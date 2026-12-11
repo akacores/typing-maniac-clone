@@ -188,7 +188,7 @@ export class CountdownScene extends Phaser.Scene {
       const spark = this.add.text(x, y, '✦', {
         fontFamily: FONT_FAMILY,
         fontSize: '24px',
-        color: '#ffd700',
+        color: '#00ff41',
       });
       spark.setOrigin(0.5, 0.5);
       spark.setAlpha(0);

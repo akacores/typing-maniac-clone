@@ -11,9 +11,82 @@ export class BackgroundRenderer {
       case 'alchemist':
         this.drawAlchemistBackground(scene, width);
         break;
+      case 'matrix':
+        this.drawMatrixBackground(scene, width);
+        break;
       default:
         this.drawCyberpunkBackground(scene, width);
     }
+  }
+
+  private static drawMatrixBackground(scene: Phaser.Scene, width: number) {
+    const bg = scene.add.graphics();
+    bg.fillStyle(themeService.getNumber('bg.primary'), 1);
+    bg.fillRect(0, 0, width, GAME_HEIGHT);
+    bg.fillGradientStyle(0x000000, 0x000000, 0x001a07, 0x001a07, 1);
+    bg.fillRect(0, GAME_HEIGHT * 0.55, width, GAME_HEIGHT * 0.45);
+    bg.setDepth(-20);
+
+    this.createDigitalRain(scene, width);
+    this.createScanlines(scene, width);
+    this.createMatrixVignette(scene, width);
+  }
+
+  private static createDigitalRain(scene: Phaser.Scene, width: number) {
+    const glyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789:.=*+-<>|';
+    const randomGlyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+    const fontSize = 20;
+    const colWidth = 26;
+    const rows = 22;
+    const columns: Phaser.GameObjects.Text[] = [];
+
+    for (let x = colWidth / 2; x < width; x += colWidth) {
+      const text = Array.from({ length: rows }, randomGlyph).join('\n');
+      const column = scene.add.text(x, -rows * (fontSize + 2), text, {
+        fontFamily: 'monospace',
+        fontSize: `${fontSize}px`,
+        color: '#00ff41',
+        lineSpacing: 2,
+        align: 'center',
+      });
+      column.setOrigin(0.5, 0);
+      column.setAlpha(0.1 + Math.random() * 0.14);
+      column.setDepth(-10);
+      columns.push(column);
+
+      const columnHeight = rows * (fontSize + 2);
+      const tween = scene.tweens.add({
+        targets: column,
+        y: { from: -columnHeight, to: GAME_HEIGHT },
+        duration: 6000 + Math.random() * 9000,
+        repeat: -1,
+      });
+      tween.seek(Math.random());
+    }
+
+    scene.time.addEvent({
+      delay: 140,
+      loop: true,
+      callback: () => {
+        for (let i = 0; i < 8; i++) {
+          const column = columns[Math.floor(Math.random() * columns.length)];
+          const lines = column.text.split('\n');
+          lines[Math.floor(Math.random() * lines.length)] = randomGlyph();
+          column.setText(lines.join('\n'));
+        }
+      },
+    });
+  }
+
+  private static createMatrixVignette(scene: Phaser.Scene, width: number) {
+    const vignette = scene.add.graphics();
+    const steps = 14;
+    for (let i = 0; i < steps; i++) {
+      const inset = i * 16;
+      vignette.lineStyle(16, 0x000000, 0.5 * (1 - i / steps));
+      vignette.strokeRect(inset + 8, inset + 8, width - inset * 2 - 16, GAME_HEIGHT - inset * 2 - 16);
+    }
+    vignette.setDepth(99);
   }
 
   private static drawCyberpunkBackground(scene: Phaser.Scene, width: number) {

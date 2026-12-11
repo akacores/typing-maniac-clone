@@ -23,12 +23,12 @@ export class Button extends Phaser.GameObjects.Container {
 
     const width = config.width ?? 200;
     const height = config.height ?? 50;
-    const color = config.color ?? 0x4fc3f7;
+    const color = config.color ?? 0x00ff41;
     const textColor = config.textColor ?? '#ffffff';
     const fontSize = config.fontSize ?? '24px';
 
     this.bg = scene.add.graphics();
-    this.bg.fillStyle(0x050a12, 1);
+    this.bg.fillStyle(0x000a00, 1);
     this.bg.fillRoundedRect(-width / 2, -height / 2, width, height, 10);
     this.bg.fillStyle(color, 1);
     this.bg.fillRoundedRect(-width / 2, -height / 2, width, height, 10);
@@ -50,7 +50,7 @@ export class Button extends Phaser.GameObjects.Container {
     
     this.on('pointerover', () => {
       this.bg.clear();
-      this.bg.fillStyle(0x0a1520, 1);
+      this.bg.fillStyle(0x021002, 1);
       this.bg.fillRoundedRect(-width / 2, -height / 2, width, height, 10);
       this.bg.fillStyle(color, 1);
       this.bg.fillRoundedRect(-width / 2, -height / 2, width, height, 10);
@@ -61,7 +61,7 @@ export class Button extends Phaser.GameObjects.Container {
 
     this.on('pointerout', () => {
       this.bg.clear();
-      this.bg.fillStyle(0x050a12, 1);
+      this.bg.fillStyle(0x000a00, 1);
       this.bg.fillRoundedRect(-width / 2, -height / 2, width, height, 10);
       this.bg.fillStyle(color, 1);
       this.bg.fillRoundedRect(-width / 2, -height / 2, width, height, 10);

@@ -185,7 +185,7 @@ export class UIScene extends Phaser.Scene {
     const scoreLabel = this.add.text(centerX, 205, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '24px',
-      color: '#cc8866',
+      color: '#33cc55',
     });
     scoreLabel.setOrigin(0.5, 0.5);
 
@@ -196,7 +196,7 @@ export class UIScene extends Phaser.Scene {
       fontStyle: 'bold',
     });
     this.scoreText.setOrigin(0.5, 0.5);
-    this.scoreText.setShadow(0, 0, '#ff6b35', 10, true, true);
+    this.scoreText.setShadow(0, 0, '#00ff41', 10, true, true);
 
     const specialLabel = this.add.text(centerX, 340, 'ESPECIAL', {
       fontFamily: FONT_FAMILY,
@@ -477,27 +477,27 @@ export class UIScene extends Phaser.Scene {
     const scrollContainer = this.add.container(scrollX, scrollY);
     
     const scrollBg = this.add.graphics();
-    scrollBg.fillStyle(0x2a1f14, 1);
+    scrollBg.fillStyle(0x021002, 1);
     scrollBg.fillRoundedRect(-scrollW / 2 - 5, -scrollH / 2 - 5, scrollW + 10, scrollH + 10, 18);
     
-    scrollBg.fillStyle(0x1a1208, 1);
+    scrollBg.fillStyle(0x000a00, 1);
     scrollBg.fillRoundedRect(-scrollW / 2, -scrollH / 2, scrollW, scrollH, 15);
     
-    scrollBg.fillStyle(0x3d2a18, 1);
+    scrollBg.fillStyle(0x03180a, 1);
     scrollBg.fillRoundedRect(-scrollW / 2 + 8, -scrollH / 2 + 8, scrollW - 16, scrollH - 16, 12);
     
-    scrollBg.fillStyle(0x4a3520, 0.4);
+    scrollBg.fillStyle(0x0a3a14, 0.4);
     scrollBg.fillRect(-scrollW / 2 + 15, -scrollH / 2 + 15, scrollW - 30, 50);
     scrollBg.fillRect(-scrollW / 2 + 15, scrollH / 2 - 65, scrollW - 30, 50);
     
-    scrollBg.fillStyle(0x8b6914, 1);
+    scrollBg.fillStyle(0x00a02c, 1);
     scrollBg.fillRoundedRect(-scrollW / 2 - 28, -scrollH / 2 - 18, scrollW + 56, 38, 14);
     scrollBg.fillRoundedRect(-scrollW / 2 - 28, scrollH / 2 - 20, scrollW + 56, 38, 14);
     
-    scrollBg.lineStyle(1, 0xb8860b, 0.4);
+    scrollBg.lineStyle(1, 0x00ff41, 0.4);
     scrollBg.strokeRoundedRect(-scrollW / 2 + 20, -scrollH / 2 + 30, scrollW - 40, scrollH - 60, 10);
     
-    scrollBg.lineStyle(1, 0xb8860b, 0.2);
+    scrollBg.lineStyle(1, 0x00ff41, 0.2);
     for (let i = 1; i < 4; i++) {
       const y = -scrollH / 2 + 30 + (scrollH - 60) / 4 * i;
       scrollBg.lineBetween(-scrollW / 2 + 30, y, scrollW / 2 - 30, y);
@@ -524,7 +524,7 @@ export class UIScene extends Phaser.Scene {
     const gameOverText = this.add.text(0, -115, 'FIN DEL JUEGO', {
       fontFamily: FONT_FAMILY,
       fontSize: '38px',
-      color: '#cc4422',
+      color: '#ff3030',
       fontStyle: 'bold',
     });
     gameOverText.setOrigin(0.5, 0.5);
@@ -533,24 +533,24 @@ export class UIScene extends Phaser.Scene {
     scrollContainer.add(gameOverText);
 
     const divider1 = this.add.graphics();
-    divider1.lineStyle(1, 0x8b4513, 0.5);
+    divider1.lineStyle(1, 0x00aa2c, 0.5);
     divider1.lineBetween(-160, -70, 160, -70);
     scrollContainer.add(divider1);
 
     const divider2 = this.add.graphics();
-    divider2.lineStyle(1, 0x8b4513, 0.5);
+    divider2.lineStyle(1, 0x00aa2c, 0.5);
     divider2.lineBetween(-160, 60, 160, 60);
     scrollContainer.add(divider2);
 
     const divider3 = this.add.graphics();
-    divider3.lineStyle(2, 0x8b4513, 0.5);
+    divider3.lineStyle(2, 0x00aa2c, 0.5);
     divider3.lineBetween(-160, 120, 160, 120);
     scrollContainer.add(divider3);
 
     const scoreLabel = this.add.text(-60, -40, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '22px',
-      color: '#a08060',
+      color: '#33cc55',
     });
     scoreLabel.setOrigin(0.5, 0.5);
     scoreLabel.setAlpha(0);
@@ -559,7 +559,7 @@ export class UIScene extends Phaser.Scene {
     const scoreValue = this.add.text(60, -40, this.formatNumber(finalScore), {
       fontFamily: FONT_FAMILY,
       fontSize: '28px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     scoreValue.setOrigin(0.5, 0.5);
@@ -569,7 +569,7 @@ export class UIScene extends Phaser.Scene {
     const levelLabel = this.add.text(-60, 15, 'NIVEL', {
       fontFamily: FONT_FAMILY,
       fontSize: '22px',
-      color: '#a08060',
+      color: '#33cc55',
     });
     levelLabel.setOrigin(0.5, 0.5);
     levelLabel.setAlpha(0);
@@ -578,7 +578,7 @@ export class UIScene extends Phaser.Scene {
     const levelValue = this.add.text(60, 15, `${finalLevel}`, {
       fontFamily: FONT_FAMILY,
       fontSize: '28px',
-      color: '#c9a060',
+      color: '#7dffa0',
       fontStyle: 'bold',
     });
     levelValue.setOrigin(0.5, 0.5);
@@ -588,7 +588,7 @@ export class UIScene extends Phaser.Scene {
     const highScoreLabel = this.add.text(0, 80, 'RÉCORD', {
       fontFamily: FONT_FAMILY,
       fontSize: '22px',
-      color: '#a08060',
+      color: '#33cc55',
     });
     highScoreLabel.setOrigin(0.5, 0.5);
     highScoreLabel.setAlpha(0);
@@ -597,7 +597,7 @@ export class UIScene extends Phaser.Scene {
     const highScoreValue = this.add.text(0, 115, this.formatNumber(highScore), {
       fontFamily: FONT_FAMILY,
       fontSize: '36px',
-      color: isNewHighScore ? '#ffd700' : '#c9a060',
+      color: isNewHighScore ? '#00ff41' : '#7dffa0',
       fontStyle: 'bold',
     });
     highScoreValue.setOrigin(0.5, 0.5);
@@ -609,7 +609,7 @@ export class UIScene extends Phaser.Scene {
       newRecordText = this.add.text(0, 155, '★ NUEVO RÉCORD ★', {
         fontFamily: FONT_FAMILY,
         fontSize: '20px',
-        color: '#ffd700',
+        color: '#00ff41',
         fontStyle: 'bold',
       });
       newRecordText.setOrigin(0.5, 0.5);
@@ -619,7 +619,7 @@ export class UIScene extends Phaser.Scene {
       newRecordText = this.add.text(0, 155, `★ PUESTO GLOBAL #${globalRank} / ${totalPlayers} ★`, {
         fontFamily: FONT_FAMILY,
         fontSize: '18px',
-        color: '#c9a060',
+        color: '#7dffa0',
         fontStyle: 'bold',
       });
       newRecordText.setOrigin(0.5, 0.5);
@@ -630,7 +630,7 @@ export class UIScene extends Phaser.Scene {
     const restartText = this.add.text(0, 170, 'ESPACIO - Reiniciar', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
-      color: '#a08060',
+      color: '#33cc55',
     });
     restartText.setOrigin(0.5, 0.5);
     restartText.setAlpha(0);
@@ -639,7 +639,7 @@ export class UIScene extends Phaser.Scene {
     const menuText = this.add.text(0, 200, 'ESC - Menú principal', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
-      color: '#a08060',
+      color: '#33cc55',
     });
     menuText.setOrigin(0.5, 0.5);
     menuText.setAlpha(0);
@@ -783,43 +783,43 @@ export class UIScene extends Phaser.Scene {
     const scrollContainer = this.add.container(scrollX, scrollY);
     
     const scrollBg = this.add.graphics();
-    scrollBg.fillStyle(0x2a1f14, 1);
+    scrollBg.fillStyle(0x021002, 1);
     scrollBg.fillRoundedRect(-scrollW / 2 - 5, -scrollH / 2 - 5, scrollW + 10, scrollH + 10, 18);
     
-    scrollBg.fillStyle(0x1a1208, 1);
+    scrollBg.fillStyle(0x000a00, 1);
     scrollBg.fillRoundedRect(-scrollW / 2, -scrollH / 2, scrollW, scrollH, 15);
     
-    scrollBg.fillStyle(0x3d2a18, 1);
+    scrollBg.fillStyle(0x03180a, 1);
     scrollBg.fillRoundedRect(-scrollW / 2 + 8, -scrollH / 2 + 8, scrollW - 16, scrollH - 16, 12);
     
-    scrollBg.fillStyle(0x4a3520, 0.4);
+    scrollBg.fillStyle(0x0a3a14, 0.4);
     scrollBg.fillRect(-scrollW / 2 + 15, -scrollH / 2 + 15, scrollW - 30, 50);
     scrollBg.fillRect(-scrollW / 2 + 15, scrollH / 2 - 65, scrollW - 30, 50);
     
-    scrollBg.fillStyle(0x8b6914, 1);
+    scrollBg.fillStyle(0x00a02c, 1);
     scrollBg.fillRoundedRect(-scrollW / 2 - 28, -scrollH / 2 - 18, scrollW + 56, 38, 14);
     scrollBg.fillRoundedRect(-scrollW / 2 - 28, scrollH / 2 - 20, scrollW + 56, 38, 14);
     
-    scrollBg.fillStyle(0x6b4a10, 1);
+    scrollBg.fillStyle(0x007a20, 1);
     scrollBg.fillRoundedRect(-scrollW / 2 - 22, -scrollH / 2 - 12, scrollW + 44, 26, 10);
     scrollBg.fillRoundedRect(-scrollW / 2 - 22, scrollH / 2 - 14, scrollW + 44, 26, 10);
     
-    scrollBg.fillStyle(0xffd700, 0.3);
+    scrollBg.fillStyle(0x00ff41, 0.3);
     scrollBg.fillCircle(-scrollW / 2 - 5, -scrollH / 2 + 1, 14);
     scrollBg.fillCircle(scrollW / 2 + 5, -scrollH / 2 + 1, 14);
     scrollBg.fillCircle(-scrollW / 2 - 5, scrollH / 2 - 1, 14);
     scrollBg.fillCircle(scrollW / 2 + 5, scrollH / 2 - 1, 14);
     
-    scrollBg.fillStyle(0xb8860b, 1);
+    scrollBg.fillStyle(0x00ff41, 1);
     scrollBg.fillCircle(-scrollW / 2 - 5, -scrollH / 2 + 1, 8);
     scrollBg.fillCircle(scrollW / 2 + 5, -scrollH / 2 + 1, 8);
     scrollBg.fillCircle(-scrollW / 2 - 5, scrollH / 2 - 1, 8);
     scrollBg.fillCircle(scrollW / 2 + 5, scrollH / 2 - 1, 8);
     
-    scrollBg.lineStyle(1, 0xb8860b, 0.4);
+    scrollBg.lineStyle(1, 0x00ff41, 0.4);
     scrollBg.strokeRoundedRect(-scrollW / 2 + 20, -scrollH / 2 + 30, scrollW - 40, scrollH - 60, 10);
     
-    scrollBg.lineStyle(1, 0xb8860b, 0.2);
+    scrollBg.lineStyle(1, 0x00ff41, 0.2);
     for (let i = 1; i < 4; i++) {
       const y = -scrollH / 2 + 30 + (scrollH - 60) / 4 * i;
       scrollBg.lineBetween(-scrollW / 2 + 30, y, scrollW / 2 - 30, y);
@@ -828,7 +828,7 @@ export class UIScene extends Phaser.Scene {
     scrollContainer.add(scrollBg);
     
     const cornerDecor = this.add.graphics();
-    cornerDecor.fillStyle(0xffd700, 0.5);
+    cornerDecor.fillStyle(0x00ff41, 0.5);
     cornerDecor.fillCircle(-scrollW / 2 + 35, -scrollH / 2 + 45, 6);
     cornerDecor.fillCircle(scrollW / 2 - 35, -scrollH / 2 + 45, 6);
     cornerDecor.fillCircle(-scrollW / 2 + 35, scrollH / 2 - 45, 6);
@@ -846,15 +846,15 @@ export class UIScene extends Phaser.Scene {
     const titleText = this.add.text(0, -200, '¡NIVEL COMPLETADO!', {
       fontFamily: FONT_FAMILY,
       fontSize: '36px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     titleText.setOrigin(0.5, 0.5);
-    titleText.setShadow(2, 2, '#8b4513', 2, true, true);
+    titleText.setShadow(2, 2, '#00aa2c', 2, true, true);
     scrollContainer.add(titleText);
 
     const divider = this.add.graphics();
-    divider.lineStyle(2, 0x8b4513, 0.5);
+    divider.lineStyle(2, 0x00aa2c, 0.5);
     divider.lineBetween(-180, -155, 180, -155);
     scrollContainer.add(divider);
 
@@ -870,7 +870,7 @@ export class UIScene extends Phaser.Scene {
       const label = this.add.text(-120, stat.y, stat.label, {
         fontFamily: FONT_FAMILY,
         fontSize: '30px',
-        color: '#a08060',
+        color: '#33cc55',
       });
       label.setOrigin(0, 0.5);
       label.setAlpha(0);
@@ -880,7 +880,7 @@ export class UIScene extends Phaser.Scene {
       const value = this.add.text(140, stat.y, isSpecial ? stat.suffix : '0' + stat.suffix, {
         fontFamily: FONT_FAMILY,
         fontSize: '30px',
-        color: '#ffd700',
+        color: '#00ff41',
         fontStyle: 'bold',
       });
       value.setOrigin(1, 0.5);
@@ -915,14 +915,14 @@ export class UIScene extends Phaser.Scene {
     }
 
     const divider2 = this.add.graphics();
-    divider2.lineStyle(2, 0x8b4513, 0.5);
+    divider2.lineStyle(2, 0x00aa2c, 0.5);
     divider2.lineBetween(-180, 120, 180, 120);
     scrollContainer.add(divider2);
 
     const totalLabel = this.add.text(0, 160, 'PUNTUACIÓN TOTAL', {
       fontFamily: FONT_FAMILY,
       fontSize: '26px',
-      color: '#a08060',
+      color: '#33cc55',
       fontStyle: 'bold',
     });
     totalLabel.setOrigin(0.5, 0.5);
@@ -931,11 +931,11 @@ export class UIScene extends Phaser.Scene {
     const totalValue = this.add.text(0, 195, this.formatNumber(currentScore), {
       fontFamily: FONT_FAMILY,
       fontSize: '42px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     totalValue.setOrigin(0.5, 0.5);
-    totalValue.setShadow(1, 1, '#8b4513', 3, true, true);
+    totalValue.setShadow(1, 1, '#00aa2c', 3, true, true);
     scrollContainer.add(totalValue);
 
     this.levelCompleteTimer = this.time.delayedCall(2400, () => {
@@ -954,10 +954,10 @@ export class UIScene extends Phaser.Scene {
     const continueText = this.add.text(0, 250, 'ENTER - Continuar', {
       fontFamily: FONT_FAMILY,
       fontSize: '20px',
-      color: '#ffd700',
+      color: '#00ff41',
     });
     continueText.setOrigin(0.5, 0.5);
-    continueText.setShadow(0, 0, '#8b4513', 4, true, true);
+    continueText.setShadow(0, 0, '#00aa2c', 4, true, true);
     scrollContainer.add(continueText);
 
     const blinkTween = this.tweens.add({
@@ -985,7 +985,7 @@ export class UIScene extends Phaser.Scene {
     this.levelCompleteOverlay.add(scrollContainer);
 
     const divider3 = this.add.graphics();
-    divider3.lineStyle(1, 0x8b4513, 0.5);
+    divider3.lineStyle(1, 0x00aa2c, 0.5);
     divider3.lineBetween(-160, -70, 160, -70);
     scrollContainer.add(divider3);
   }

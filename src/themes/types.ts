@@ -80,4 +80,4 @@ export interface Theme {
   fonts: ThemeFonts;
 }
 
-export type ThemeName = 'default' | 'alchemist';
+export type ThemeName = 'default' | 'alchemist' | 'matrix';

@@ -67,7 +67,7 @@ export class AuthScene extends Phaser.Scene {
       fontStyle: 'bold',
     });
     title.setOrigin(0.5, 0.5);
-    title.setShadow(4, 4, '#0a2a4a', 8, true, true);
+    title.setShadow(4, 4, '#003b0f', 8, true, true);
 
     const panelW = 450;
     const panelH = 380;

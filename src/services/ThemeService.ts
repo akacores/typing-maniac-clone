@@ -1,5 +1,6 @@
 import { alchemistTheme } from '../themes/alchemist';
 import { defaultTheme } from '../themes/default';
+import { matrixTheme } from '../themes/matrix';
 import type { Theme, ThemeName } from '../themes/types';
 
 const STORAGE_KEY = 'typingmaniac-theme';
@@ -9,12 +10,13 @@ class ThemeService {
   private themes: Record<ThemeName, Theme> = {
     default: defaultTheme,
     alchemist: alchemistTheme,
+    matrix: matrixTheme,
   };
   private listeners: Set<(theme: ThemeName) => void> = new Set();
 
   constructor() {
     const stored = localStorage.getItem(STORAGE_KEY) as ThemeName | null;
-    this.currentThemeName = stored && stored in this.themes ? stored : 'default';
+    this.currentThemeName = stored && stored in this.themes ? stored : 'matrix';
   }
 
   get current(): Theme {

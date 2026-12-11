@@ -36,7 +36,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     const panelY = GAME_HEIGHT / 2 - panelH / 2;
 
     const panel = scene.add.graphics();
-    panel.fillStyle(0x0a1515, 1);
+    panel.fillStyle(0x000a00, 1);
     panel.fillRoundedRect(panelX, panelY, panelW, panelH, 24);
     panel.lineStyle(4, 0x8b0000, 1);
     panel.strokeRoundedRect(panelX, panelY, panelW, panelH, 24);
@@ -58,7 +58,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     const scoreLabel = scene.add.text(GAME_WIDTH / 2, panelY + 240, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '20px',
-      color: '#7ab8b8',
+      color: '#33cc55',
     });
     scoreLabel.setOrigin(0.5, 0.5);
     this.add(scoreLabel);
@@ -66,7 +66,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     const scoreValue = scene.add.text(GAME_WIDTH / 2, panelY + 280, this.formatNumber(data.score), {
       fontFamily: FONT_FAMILY,
       fontSize: '48px',
-      color: '#ff8c42',
+      color: '#d7ff3a',
       fontStyle: 'bold',
     });
     scoreValue.setOrigin(0.5, 0.5);
@@ -75,7 +75,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     const highScoreLabel = scene.add.text(GAME_WIDTH / 2, panelY + 350, 'RÉCORD', {
       fontFamily: FONT_FAMILY,
       fontSize: '20px',
-      color: '#7ab8b8',
+      color: '#33cc55',
     });
     highScoreLabel.setOrigin(0.5, 0.5);
     this.add(highScoreLabel);
@@ -83,7 +83,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
     const highScoreValue = scene.add.text(GAME_WIDTH / 2, panelY + 390, this.formatNumber(data.highScore), {
       fontFamily: FONT_FAMILY,
       fontSize: '36px',
-      color: '#4fc3f7',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     highScoreValue.setOrigin(0.5, 0.5);
@@ -93,7 +93,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
       const newRecordText = scene.add.text(GAME_WIDTH / 2, panelY + 320, '🏆 ¡NUEVO RÉCORD!', {
         fontFamily: FONT_FAMILY,
         fontSize: '24px',
-        color: '#ffd700',
+        color: '#00ff41',
         fontStyle: 'bold',
       });
       newRecordText.setOrigin(0.5, 0.5);
@@ -108,7 +108,7 @@ export class GameOverOverlay extends Phaser.GameObjects.Container {
       y: panelY + panelH - 50,
       width: 300,
       height: 40,
-      color: 0x4fc3f7,
+      color: 0x00ff41,
       onClick: data.onRestart,
     });
     this.add(restartBtn);

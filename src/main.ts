@@ -33,4 +33,9 @@ const config: Phaser.Types.Core.GameConfig = {
 // @ts-expect-error - resolution is valid but not in types
 config.resolution = window.devicePixelRatio || 1;
 
-new Phaser.Game(config);
+const fontLoads = ['400', '700'].map(w => document.fonts.load(`${w} 20px "JetBrains Mono"`).catch(() => []));
+const fontTimeout = new Promise(resolve => setTimeout(resolve, 2500));
+
+Promise.race([Promise.all(fontLoads), fontTimeout]).then(() => {
+  new Phaser.Game(config);
+});

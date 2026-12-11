@@ -50,13 +50,13 @@ export class SettingsScene extends Phaser.Scene {
     const audioHeader = this.add.text(centerX, centerY - 120, '🔊 AUDIO', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
-      color: '#4fc3f7',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     audioHeader.setOrigin(0.5, 0.5);
 
     const headerLine = this.add.graphics();
-    headerLine.lineStyle(1, 0x4fc3f7, 0.3);
+    headerLine.lineStyle(1, 0x00ff41, 0.3);
     headerLine.lineBetween(centerX - 200, centerY - 100, centerX + 200, centerY - 100);
   
     const settings = audioService.getSettings();

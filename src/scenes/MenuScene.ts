@@ -39,7 +39,7 @@ export class MenuScene extends Phaser.Scene {
       fontStyle: 'bold',
     });
     title.setOrigin(0.5, 0.5);
-    title.setShadow(4, 4, '#0a2a4a', 8, true, true);
+    title.setShadow(4, 4, '#003b0f', 8, true, true);
 
     const versionBg = this.add.graphics();
     versionBg.fillStyle(themeService.getNumber('bg.sidebar'), 0.9);
@@ -327,13 +327,13 @@ export class MenuScene extends Phaser.Scene {
     const section1Header = this.add.text(panelX + 25, section1Y, '⌨️ BÁSICO', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
-      color: '#4fc3f7',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     this.tutorialOverlay.add(section1Header);
 
     const section1Bg = this.add.graphics();
-    section1Bg.fillStyle(0x4fc3f7, 0.08);
+    section1Bg.fillStyle(0x00ff41, 0.08);
     section1Bg.fillRoundedRect(panelX + 20, section1Y + 25, panelW - 40, 75, 10);
     this.tutorialOverlay.add(section1Bg);
 
@@ -347,7 +347,7 @@ export class MenuScene extends Phaser.Scene {
       const bullet = this.add.text(panelX + 35, y, '•', {
         fontFamily: FONT_FAMILY,
         fontSize: '16px',
-        color: '#4fc3f7',
+        color: '#00ff41',
       });
       bullet.setOrigin(0, 0.5);
       this.tutorialOverlay.add(bullet);
@@ -366,7 +366,7 @@ export class MenuScene extends Phaser.Scene {
     const section2Header = this.add.text(panelX + 25, section2Y, '⚡ PODERES', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     this.tutorialOverlay.add(section2Header);
@@ -430,13 +430,13 @@ export class MenuScene extends Phaser.Scene {
     const section3Header = this.add.text(panelX + 25, section3Y, '🎯 OBJECTIVES', {
       fontFamily: FONT_FAMILY,
       fontSize: '18px',
-      color: '#2ecc71',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     this.tutorialOverlay.add(section3Header);
 
     const section3Bg = this.add.graphics();
-    section3Bg.fillStyle(0x2ecc71, 0.08);
+    section3Bg.fillStyle(0x00ff41, 0.08);
     section3Bg.fillRoundedRect(panelX + 20, section3Y + 25, (panelW - 50) / 2, 75, 10);
     this.tutorialOverlay.add(section3Bg);
 
@@ -450,7 +450,7 @@ export class MenuScene extends Phaser.Scene {
     const progressTitle = this.add.text(panelX + 80, section3Y + 45, 'PROGRESO', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
-      color: '#2ecc71',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     progressTitle.setOrigin(0, 0.5);
@@ -494,7 +494,7 @@ export class MenuScene extends Phaser.Scene {
     this.tutorialOverlay.add(limitDesc);
 
     const comboBg = this.add.graphics();
-    comboBg.fillStyle(0xffd700, 0.08);
+    comboBg.fillStyle(0x00ff41, 0.08);
     comboBg.fillRoundedRect(panelX + 20, panelY + 525, panelW - 40, 40, 10);
     this.tutorialOverlay.add(comboBg);
 
@@ -508,7 +508,7 @@ export class MenuScene extends Phaser.Scene {
     const comboText = this.add.text(GAME_WIDTH / 2 - 150, panelY + 545, 'COMBOS: 9+ palabras = BIEN (1.2x) → 36+ = FANTÁSTICO (3x)', {
       fontFamily: FONT_FAMILY,
       fontSize: '16px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     comboText.setOrigin(0, 0.5);
@@ -585,7 +585,7 @@ export class MenuScene extends Phaser.Scene {
     panel.fillStyle(themeService.getNumber('bg.sidebar'), 1);
     panel.fillRoundedRect(panelX, panelY, panelW, panelH, 20);
     for (let i = 0; i < 3; i++) {
-      panel.lineStyle(2 - i * 0.5, 0xffd700, 0.4 - i * 0.1);
+      panel.lineStyle(2 - i * 0.5, 0x00ff41, 0.4 - i * 0.1);
       panel.strokeRoundedRect(panelX + i, panelY + i, panelW - i * 2, panelH - i * 2, 20 - i);
     }
     this.leaderboardOverlay.add(panel);
@@ -594,7 +594,7 @@ export class MenuScene extends Phaser.Scene {
     const title = this.add.text(GAME_WIDTH / 2, panelY + 35, titleText, {
       fontFamily: FONT_FAMILY,
       fontSize: '32px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     title.setOrigin(0.5, 0.5);
@@ -602,14 +602,14 @@ export class MenuScene extends Phaser.Scene {
 
     const headerY = panelY + 85;
     const headerBg = this.add.graphics();
-    headerBg.fillStyle(0xffd700, 0.1);
+    headerBg.fillStyle(0x00ff41, 0.1);
     headerBg.fillRoundedRect(panelX + 15, headerY - 15, panelW - 30, 35, 8);
     this.leaderboardOverlay.add(headerBg);
 
     const rankHeader = this.add.text(panelX + 45, headerY, 'PUESTO', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     rankHeader.setOrigin(0.5, 0.5);
@@ -618,7 +618,7 @@ export class MenuScene extends Phaser.Scene {
     const playerHeader = this.add.text(panelX + 140, headerY, 'JUGADOR', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     playerHeader.setOrigin(0, 0.5);
@@ -627,7 +627,7 @@ export class MenuScene extends Phaser.Scene {
     const scoreHeader = this.add.text(panelX + panelW - 140, headerY, 'PUNTOS', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     scoreHeader.setOrigin(0.5, 0.5);
@@ -636,14 +636,14 @@ export class MenuScene extends Phaser.Scene {
     const levelHeader = this.add.text(panelX + panelW - 50, headerY, 'NIV', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
-      color: '#ffd700',
+      color: '#00ff41',
       fontStyle: 'bold',
     });
     levelHeader.setOrigin(0.5, 0.5);
     this.leaderboardOverlay.add(levelHeader);
 
     const divider = this.add.graphics();
-    divider.lineStyle(1, 0xffd700, 0.3);
+    divider.lineStyle(1, 0x00ff41, 0.3);
     divider.lineBetween(panelX + 20, headerY + 20, panelX + panelW - 20, headerY + 20);
     this.leaderboardOverlay.add(divider);
 
@@ -679,7 +679,7 @@ export class MenuScene extends Phaser.Scene {
         const rankLabel = this.add.text(panelX + 45, currentY, rankText, {
           fontFamily: FONT_FAMILY,
           fontSize: i < 3 ? '24px' : '18px',
-          color: i === 0 ? '#ffd700' : i === 1 ? '#c0c0c0' : i === 2 ? '#cd7f32' : themeService.getText('text.secondary'),
+          color: i === 0 ? '#00ff41' : i === 1 ? '#c0c0c0' : i === 2 ? '#cd7f32' : themeService.getText('text.secondary'),
           fontStyle: i < 3 ? 'bold' : 'normal',
         });
         rankLabel.setOrigin(0.5, 0.5);
@@ -728,7 +728,7 @@ export class MenuScene extends Phaser.Scene {
           const scoreLabel = this.add.text(panelX + panelW - 140, currentY, this.formatNumber(entry.score), {
             fontFamily: FONT_FAMILY,
             fontSize: '20px',
-            color: i === 0 ? '#ffd700' : themeService.getText('text.primary'),
+            color: i === 0 ? '#00ff41' : themeService.getText('text.primary'),
             fontStyle: 'bold',
           });
           scoreLabel.setOrigin(0.5, 0.5);
@@ -766,7 +766,7 @@ export class MenuScene extends Phaser.Scene {
           const scoreLabel = this.add.text(panelX + panelW - 140, currentY, this.formatNumber(entry.score), {
             fontFamily: FONT_FAMILY,
             fontSize: '20px',
-            color: i === 0 ? '#ffd700' : themeService.getText('text.primary'),
+            color: i === 0 ? '#00ff41' : themeService.getText('text.primary'),
             fontStyle: 'bold',
           });
           scoreLabel.setOrigin(0.5, 0.5);
@@ -794,7 +794,7 @@ export class MenuScene extends Phaser.Scene {
       const rankLabel = this.add.text(panelX + 45, yourBestY, `#${userRank.rank}`, {
         fontFamily: FONT_FAMILY,
         fontSize: '18px',
-        color: '#ffd700',
+        color: '#00ff41',
         fontStyle: 'bold',
       });
       rankLabel.setOrigin(0.5, 0.5);

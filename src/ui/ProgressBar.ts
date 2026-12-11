@@ -92,7 +92,7 @@ export class ProgressBar extends Phaser.GameObjects.Container {
     this.add(outerGlow);
 
     this.bg = scene.add.graphics();
-    this.bg.fillStyle(0x050a12, 1);
+    this.bg.fillStyle(0x000a00, 1);
     this.bg.fillRoundedRect(-width / 2 - 4, -height / 2 - 4, width + 8, height + 8, radius + 4);
     this.bg.fillStyle(bgColor, 1);
     this.bg.fillRoundedRect(-width / 2, -height / 2, width, height, radius);

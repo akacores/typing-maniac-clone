@@ -15,7 +15,7 @@ import { audioService } from '../services/AudioService';
 import { BackgroundRenderer } from '../services/BackgroundRenderer';
 import { GameConfigService } from '../services/GameConfigService';
 import { themeService } from '../services/ThemeService';
-import { WizardRenderer } from '../services/WizardRenderer';
+import { TrinityRenderer } from '../services/TrinityRenderer';
 import { wordService } from '../services/WordService';
 import type { GameState as GState,PowerType } from '../types';
 
@@ -53,7 +53,7 @@ export class GameScene extends Phaser.Scene {
   combo = 0;
   private levelStartScore = 0;
   private effects!: EffectManager;
-  private wizard!: WizardRenderer;
+  private wizard!: TrinityRenderer;
 
   constructor() {
     super({ key: 'GameScene' });
@@ -94,7 +94,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   createWizard() {
-    this.wizard = new WizardRenderer(this);
+    this.wizard = new TrinityRenderer(this);
   }
 
   drawBackground() {
