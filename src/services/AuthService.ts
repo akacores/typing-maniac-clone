@@ -1,23 +1,10 @@
-import { createClient, SupabaseClient,User } from '@supabase/supabase-js';
+import { identifyUser, trackAuthSignIn, trackAuthSignOut } from './AnalyticsService';
+import { addBreadcrumb, captureException, clearUser, setUser } from './ObservabilityService';
 
-import { identifyUser, resetUser as resetAnalyticsUser, trackAuthSignIn, trackAuthSignOut } from './AnalyticsService';
-import { addBreadcrumb, captureException,clearUser, setUser } from './ObservabilityService';
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-const isConfigured = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
-
-let supabase: SupabaseClient | null = null;
-if (isConfigured) {
-  supabase = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
-    auth: {
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: true,
-    },
-  });
-}
+const PLAYER_ID_KEY = 'codemaniac_player_id';
+const NICKNAME_KEY = 'codemaniac_nickname';
+const NAME_RE = /^[\p{L}\p{N} _.-]{2,16}$/u;
+const REQUEST_TIMEOUT_MS = 4000;
 
 export interface GlobalLeaderboardEntry {
   id: string;
@@ -36,210 +23,113 @@ export interface AuthUser {
   avatar?: string;
 }
 
-class AuthServiceImpl {
-  private currentUser: AuthUser | null = null;
-  private onAuthChangeCallback?: (user: AuthUser | null) => void;
+function newPlayerId(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+  const hex = () => Math.floor(Math.random() * 16).toString(16);
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) =>
+    c === 'x' ? hex() : ((Math.random() * 4) | 8).toString(16)
+  );
+}
 
-  constructor() {
-    if (supabase) {
-      supabase.auth.onAuthStateChange((event, session) => {
-        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-          this.currentUser = this.mapUser(session.user);
-          setUser(this.currentUser.id, this.currentUser.name);
-          identifyUser(this.currentUser.id, { name: this.currentUser.name });
-          const provider = session.user.app_metadata?.provider || (session.user.is_anonymous ? 'guest' : 'unknown');
-          trackAuthSignIn(provider === 'email' ? 'google' : provider === 'facebook' ? 'facebook' : 'guest');
-          addBreadcrumb('auth', 'User signed in', { method: provider });
-        } else if (event === 'SIGNED_OUT') {
-          this.currentUser = null;
-          clearUser();
-          resetAnalyticsUser();
-          trackAuthSignOut();
-          addBreadcrumb('auth', 'User signed out');
-        }
-        if (this.onAuthChangeCallback) {
-          this.onAuthChangeCallback(this.currentUser);
-        }
-      });
-    }
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(`api/${path}`, { ...init, signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+/**
+ * Identidad ligera: un id aleatorio guardado en el navegador y un apodo.
+ * El ranking vive en el servidor propio (server/index.mjs, SQLite).
+ * Si la API no responde, el juego usa el ranking local.
+ */
+class AuthServiceImpl {
+  private online = false;
+  private currentUser: AuthUser | null = null;
 
   isConfigured(): boolean {
-    return isConfigured;
-  }
-
-  private mapUser(user: User): AuthUser {
-    const metadata = user.user_metadata || {};
-    const isAnonymous = user.is_anonymous;
-    
-    let name: string;
-    if (isAnonymous) {
-      name = metadata.guest_name || `Guest_${user.id.substring(0, 6)}`;
-    } else {
-      name = metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Player';
-    }
-    
-    return {
-      id: user.id,
-      email: user.email,
-      name,
-      avatar: metadata.avatar_url || metadata.picture,
-    };
-  }
-
-  onAuthChange(callback: (user: AuthUser | null) => void) {
-    this.onAuthChangeCallback = callback;
+    return this.online;
   }
 
   async initialize(): Promise<AuthUser | null> {
-    if (!supabase) return null;
-
-    if (window.location.hash.includes('access_token')) {
-      const { data, error } = await supabase.auth.exchangeCodeForSession(window.location.hash);
-      if (!error && data.session) {
-        window.history.replaceState(null, '', window.location.pathname);
-        this.currentUser = this.mapUser(data.session.user);
-        return this.currentUser;
-      }
+    try {
+      await api<{ ok: boolean }>('health');
+      this.online = true;
+    } catch {
+      this.online = false;
     }
+    this.loadUser();
+    return this.currentUser;
+  }
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) {
-      this.currentUser = this.mapUser(session.user);
-      return this.currentUser;
+  private loadUser() {
+    const name = localStorage.getItem(NICKNAME_KEY);
+    if (!this.online || !name || !NAME_RE.test(name)) {
+      this.currentUser = null;
+      return;
     }
-    this.currentUser = null;
-    return null;
+    this.currentUser = { id: this.getPlayerId(), name };
+    setUser(this.currentUser.id, name);
+    identifyUser(this.currentUser.id, { name });
+  }
+
+  private getPlayerId(): string {
+    let id = localStorage.getItem(PLAYER_ID_KEY);
+    if (!id) {
+      id = newPlayerId();
+      localStorage.setItem(PLAYER_ID_KEY, id);
+    }
+    return id;
   }
 
   getUser(): AuthUser | null {
     return this.currentUser;
   }
 
-  async signInWithGoogle(): Promise<{ success: boolean; error?: string }> {
-    if (!supabase) return { success: false, error: 'Supabase not configured' };
-    
-    addBreadcrumb('auth', 'Attempting Google sign in');
-    
-    const redirectUrl = window.location.origin + window.location.pathname;
-    
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: redirectUrl,
-        },
-      });
-      if (error) {
-        captureException(new Error(error.message), { provider: 'google' });
-        return { success: false, error: error.message };
-      }
-      return { success: true };
-    } catch (err) {
-      captureException(err as Error, { provider: 'google' });
-      return { success: false, error: String(err) };
-    }
+  getSavedNickname(): string {
+    return localStorage.getItem(NICKNAME_KEY) || '';
   }
 
-  async signInWithFacebook(): Promise<{ success: boolean; error?: string }> {
-    if (!supabase) return { success: false, error: 'Supabase not configured' };
-    
-    addBreadcrumb('auth', 'Attempting Facebook sign in');
-    
-    const redirectUrl = window.location.origin + window.location.pathname;
-    
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'facebook',
-        options: {
-          redirectTo: redirectUrl,
-        },
-      });
-      if (error) {
-        captureException(new Error(error.message), { provider: 'facebook' });
-        return { success: false, error: error.message };
-      }
-      return { success: true };
-    } catch (err) {
-      captureException(err as Error, { provider: 'facebook' });
-      return { success: false, error: String(err) };
+  validateNickname(raw: string): { ok: boolean; name: string; error?: string } {
+    const name = raw.trim().replace(/\s+/g, ' ');
+    if (!NAME_RE.test(name)) {
+      return { ok: false, name, error: 'Usa de 2 a 16 letras, números, espacios, _ . o -' };
     }
+    return { ok: true, name };
   }
 
-  async signInAnonymously(): Promise<{ success: boolean; error?: string }> {
-    if (!supabase) return { success: false, error: 'Supabase not configured' };
-    
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        await supabase.auth.signOut();
-        this.currentUser = null;
-      }
-
-      const { data, error } = await supabase.auth.signInAnonymously();
-      if (error) {
-        return { success: false, error: error.message };
-      }
-      if (data.user) {
-        this.currentUser = this.mapUser(data.user);
-        if (this.onAuthChangeCallback) {
-          this.onAuthChangeCallback(this.currentUser);
-        }
-      }
-      return { success: true };
-    } catch (err) {
-      return { success: false, error: String(err) };
-    }
+  setNickname(raw: string): { success: boolean; error?: string } {
+    const check = this.validateNickname(raw);
+    if (!check.ok) return { success: false, error: check.error };
+    localStorage.setItem(NICKNAME_KEY, check.name);
+    this.loadUser();
+    addBreadcrumb('auth', 'Nickname set');
+    trackAuthSignIn('guest');
+    return { success: true };
   }
 
   async signOut(): Promise<void> {
-    if (!supabase) return;
-    await supabase.auth.signOut({ scope: 'global' });
+    localStorage.removeItem(NICKNAME_KEY);
     this.currentUser = null;
+    clearUser();
+    trackAuthSignOut();
   }
 
   async submitScore(score: number, level: number): Promise<{ rank: number; total: number } | null> {
-    if (!supabase) return null;
-    
-    const user = this.getUser();
-    if (!user) return null;
+    const user = this.currentUser;
+    if (!this.online || !user) return null;
 
     try {
-      const { error } = await supabase.from('leaderboard').insert({
-        user_id: user.id,
-        username: user.name || 'Player',
-        avatar_url: user.avatar || null,
-        score,
-        level,
+      return await api<{ rank: number; total: number }>('score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ playerId: user.id, name: user.name, score, level }),
       });
-
-      if (error) {
-        captureException(new Error(error.message), { operation: 'submitScore', score, level });
-        return null;
-      }
-
-      const { count, data } = await supabase
-        .from('leaderboard')
-        .select('user_id', { count: 'exact', head: false })
-        .order('score', { ascending: false });
-
-      if (!data) return null;
-
-      let rank = 1;
-      for (let i = 0; i < data.length; i++) {
-        if (data[i].user_id === user.id) {
-          const sameScore = data.filter((d, idx) => idx < i && d.user_id === user.id);
-          if (sameScore.length > 0) {
-            rank = i - sameScore.length + 1;
-          } else {
-            rank = i + 1;
-          }
-          break;
-        }
-        rank++;
-      }
-
-      return { rank, total: count || data.length };
     } catch (err) {
       captureException(err as Error, { operation: 'submitScore', score, level });
       return null;
@@ -247,21 +137,9 @@ class AuthServiceImpl {
   }
 
   async getLeaderboard(limit = 20): Promise<GlobalLeaderboardEntry[]> {
-    if (!supabase) return [];
-    
+    if (!this.online) return [];
     try {
-      const { data, error } = await supabase
-        .from('leaderboard')
-        .select('*')
-        .order('score', { ascending: false })
-        .limit(limit);
-
-      if (error) {
-        captureException(new Error(error.message), { operation: 'getLeaderboard' });
-        return [];
-      }
-
-      return data || [];
+      return await api<GlobalLeaderboardEntry[]>(`leaderboard?limit=${limit}`);
     } catch (err) {
       captureException(err as Error, { operation: 'getLeaderboard' });
       return [];
@@ -269,38 +147,14 @@ class AuthServiceImpl {
   }
 
   async getUserRank(): Promise<{ rank: number; score: number; level: number; total: number } | null> {
-    if (!supabase) return null;
-    
-    const user = this.getUser();
-    if (!user) return null;
-
+    const user = this.currentUser;
+    if (!this.online || !user) return null;
     try {
-      const { data, count } = await supabase
-        .from('leaderboard')
-        .select('user_id, score, level', { count: 'exact' })
-        .order('score', { ascending: false });
-
-      if (!data) return null;
-
-      let rank = -1;
-      let userScore = 0;
-      let userLevel = 1;
-      
-      for (let i = 0; i < data.length; i++) {
-        if (data[i].user_id === user.id) {
-          rank = i + 1;
-          userScore = data[i].score;
-          userLevel = data[i].level;
-          break;
-        }
-      }
-
-      if (rank === -1) return null;
-
-      return { rank, score: userScore, level: userLevel, total: count || data.length };
-    } catch (err) {
-      captureException(err as Error, { operation: 'getUserRank' });
-      return null;
+      return await api<{ rank: number; score: number; level: number; total: number }>(
+        `rank?player=${encodeURIComponent(user.id)}`
+      );
+    } catch {
+      return null; // 404: aún no tiene puntuación
     }
   }
 }

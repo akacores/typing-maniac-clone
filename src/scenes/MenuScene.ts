@@ -19,6 +19,10 @@ export class MenuScene extends Phaser.Scene {
     super({ key: 'MenuScene' });
   }
 
+  preload() {
+    this.load.image('logo', 'codemaniac.png');
+  }
+
   create() {
     this.drawBackground();
     this.preloadLeaderboard();
@@ -26,20 +30,10 @@ export class MenuScene extends Phaser.Scene {
     const centerX = GAME_WIDTH / 2;
     const centerY = GAME_HEIGHT / 2;
 
-    const titleContainer = this.add.graphics();
-    titleContainer.fillStyle(themeService.getNumber('bg.sidebar'), 0.8);
-    titleContainer.fillRoundedRect(centerX - 350, centerY - 220, 700, 160, 20);
-    titleContainer.lineStyle(2, themeService.getNumber('ui.panelBorder'), 0.5);
-    titleContainer.strokeRoundedRect(centerX - 350, centerY - 220, 700, 160, 20);
-
-    const title = this.add.text(centerX, centerY - 160, 'TYPING MANIAC', {
-      fontFamily: FONT_FAMILY,
-      fontSize: '72px',
-      color: themeService.getText('text.primary'),
-      fontStyle: 'bold',
-    });
-    title.setOrigin(0.5, 0.5);
-    title.setShadow(4, 4, '#003b0f', 8, true, true);
+    const title = this.add.image(centerX, centerY - 165, 'logo');
+    title.setDisplaySize(620, 146);
+    const logoScaleX = title.scaleX;
+    const logoScaleY = title.scaleY;
 
     const versionBg = this.add.graphics();
     versionBg.fillStyle(themeService.getNumber('bg.sidebar'), 0.9);
@@ -149,7 +143,7 @@ export class MenuScene extends Phaser.Scene {
       logoutBg.lineStyle(1, themeService.getNumber('accent.danger'), 0.5);
       logoutBg.strokeRoundedRect(centerX - logoutW / 2, logoutY - logoutH / 2, logoutW, logoutH, 8);
 
-      const logoutText = this.add.text(centerX, logoutY, '🚪 Cerrar sesión', {
+      const logoutText = this.add.text(centerX, logoutY, '✏️ Cambiar apodo', {
         fontFamily: FONT_FAMILY,
         fontSize: '18px',
         color: themeService.getText('text.secondary'),
@@ -215,8 +209,8 @@ export class MenuScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: title,
-      scaleX: { from: 1, to: 1.02 },
-      scaleY: { from: 1, to: 1.02 },
+      scaleX: { from: logoScaleX, to: logoScaleX * 1.02 },
+      scaleY: { from: logoScaleY, to: logoScaleY * 1.02 },
       duration: 2000,
       yoyo: true,
       repeat: -1,

@@ -451,10 +451,12 @@ export class UIScene extends Phaser.Scene {
     
     const user = authService.getUser();
     if (user) {
-      const result = await authService.submitScore(finalScore, finalLevel);
-      if (result) {
-        globalRank = result.rank;
-        totalPlayers = result.total;
+      if (finalScore > 0) {
+        const result = await authService.submitScore(finalScore, finalLevel);
+        if (result) {
+          globalRank = result.rank;
+          totalPlayers = result.total;
+        }
       }
     } else {
       storageService.addToLeaderboard(finalScore, finalLevel);
