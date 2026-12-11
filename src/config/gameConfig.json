@@ -68,7 +68,7 @@
     "slowFactor": 0.3
   },
   "wordGeneration": {
-    "baseWordLength": 4,
+    "baseWordLength": 3,
     "wordLengthIncreasePerLevels": 3,
     "maxWordLength": 10
   }
