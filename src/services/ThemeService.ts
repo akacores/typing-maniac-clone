@@ -14,7 +14,7 @@ class ThemeService {
 
   constructor() {
     const stored = localStorage.getItem(STORAGE_KEY) as ThemeName | null;
-    this.currentThemeName = stored && stored in this.themes ? stored : 'alchemist';
+    this.currentThemeName = stored && stored in this.themes ? stored : 'default';
   }
 
   get current(): Theme {
