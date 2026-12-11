@@ -33,8 +33,8 @@ export class MenuScene extends Phaser.Scene {
 
     const centerX = GAME_WIDTH / 2;
 
-    const title = this.add.image(centerX, 170, 'logo');
-    title.setDisplaySize(1240, 292);
+    const title = this.add.image(centerX, 255, 'logo');
+    title.setDisplaySize(1400, 330);
     const logoScaleX = title.scaleX;
     const logoScaleY = title.scaleY;
 
@@ -54,7 +54,7 @@ export class MenuScene extends Phaser.Scene {
 
     const user = authService.getUser();
     if (user) {
-      const userText = this.add.text(centerX, 352, `user: ${user.name}`, {
+      const userText = this.add.text(centerX, 455, `user: ${user.name}`, {
         fontFamily: FONT_FAMILY,
         fontSize: '22px',
         color: themeService.getText('text.secondary'),
@@ -62,12 +62,12 @@ export class MenuScene extends Phaser.Scene {
       userText.setOrigin(0.5, 0.5);
     }
 
-    this.createPlayButton(centerX, 460);
+    this.createPlayButton(centerX, 565);
 
     const secondaryButtonW = 240;
     const secondaryButtonH = 50;
     const buttonSpacing = 15;
-    const startY = 560;
+    const startY = 665;
 
     this.createSecondaryButton(centerX, startY, secondaryButtonW, secondaryButtonH, '📖 GUÍA', () => {
       audioService.playButtonClick();
@@ -446,7 +446,7 @@ export class MenuScene extends Phaser.Scene {
     progressTitle.setOrigin(0, 0.5);
     this.tutorialOverlay.add(progressTitle);
 
-    const progressDesc = this.add.text(panelX + 80, section3Y + 70, '¡Llena al 100% para subir de nivel!', {
+    const progressDesc = this.add.text(panelX + 80, section3Y + 70, '100% = SUBE DE NIVEL', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: themeService.getText('text.secondary'),
@@ -475,7 +475,7 @@ export class MenuScene extends Phaser.Scene {
     limitTitle.setOrigin(0, 0.5);
     this.tutorialOverlay.add(limitTitle);
 
-    const limitDesc = this.add.text(panelX + 85 + (panelW - 50) / 2 + 10, section3Y + 70, '100% = ¡FIN DEL JUEGO!', {
+    const limitDesc = this.add.text(panelX + 85 + (panelW - 50) / 2 + 10, section3Y + 70, '100% = Fin de la partida', {
       fontFamily: FONT_FAMILY,
       fontSize: '14px',
       color: themeService.getText('text.secondary'),
@@ -879,38 +879,6 @@ export class MenuScene extends Phaser.Scene {
 
   drawBackground() {
     BackgroundRenderer.draw(this);
-    this.createFloatingWords();
-  }
-
-  createFloatingWords() {
-    for (let i = 0; i < 6; i++) {
-      const x = Math.random() * GAME_WIDTH;
-      const y = GAME_HEIGHT + 50;
-      const word = this.add.text(x, y, this.getRandomWord(), {
-        fontFamily: FONT_FAMILY,
-        fontSize: '24px',
-        color: themeService.getText('text.primary'),
-      });
-      word.setAlpha(0.12);
-      word.setOrigin(0.5, 0.5);
-
-      this.tweens.add({
-        targets: word,
-        y: -50,
-        duration: 10000 + Math.random() * 5000,
-        delay: i * 2000,
-        repeat: -1,
-        onRepeat: () => {
-          word.setX(Math.random() * GAME_WIDTH);
-          word.setText(this.getRandomWord());
-        },
-      });
-    }
-  }
-
-  getRandomWord(): string {
-    const words = ['TYPE', 'FAST', 'WORDS', 'MANIAC', 'SPEED', 'QUICK', 'LETTERS', 'KEYS', 'RUSH', 'PUNTOS'];
-    return words[Math.floor(Math.random() * words.length)];
   }
 
   formatNumber(n: number): string {
