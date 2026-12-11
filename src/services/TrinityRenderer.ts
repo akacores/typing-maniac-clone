@@ -35,9 +35,6 @@ export class TrinityRenderer {
   private glassesTint = 0x000000;
   private glassesTintAlpha = 0;
   private mouth!: Phaser.GameObjects.Graphics;
-  private eyes!: Phaser.GameObjects.Graphics;
-  private brows!: Phaser.GameObjects.Graphics;
-  private gestureBusy = false;
   private smirkTimer?: Phaser.Time.TimerEvent;
   private glintTween?: Phaser.Tweens.Tween;
   // Desplazamientos de gesto que se suman a la respiración en onUpdate.
@@ -63,9 +60,7 @@ export class TrinityRenderer {
     this.createBackHair();
     this.createBody();
     this.createHead();
-    this.createEyes();
     this.createGlasses();
-    this.createBrows();
     this.mouth = this.addFig(this.scene.add.graphics());
     this.drawMouth('normal');
     this.createArms();
@@ -240,38 +235,6 @@ export class TrinityRenderer {
     head.lineBetween(-20, -92, 14, -94);
   }
 
-  // Ojos entrecerrados que solo asoman cuando baja las gafas.
-  private createEyes() {
-    const g = (this.eyes = this.addFig(this.scene.add.graphics()));
-    for (const d of [-1, 1]) {
-      g.fillStyle(0xf2ece4, 1);
-      g.fillEllipse(d * 15, -61, 13, 6);
-      g.fillStyle(0x1f5a32, 1);
-      g.fillCircle(d * 15 + 1, -60.5, 2.4);
-      g.fillStyle(0x000000, 1);
-      g.fillCircle(d * 15 + 1, -60.5, 1.1);
-      // Párpado caído: mirada de "¿qué pasa?"
-      g.fillStyle(themeService.getNumber('character.skin'), 1);
-      g.fillRect(d * 15 - 7, -65, 14, 3.4);
-      g.lineStyle(1.5, 0x2a1a14, 1);
-      g.lineBetween(d * 15 - 7, -61.6, d * 15 + 7, -61.6);
-    }
-    g.setAlpha(0);
-  }
-
-  // Cejas: la derecha levantada y arqueada, la izquierda recta (cara de suficiencia).
-  private createBrows() {
-    const g = (this.brows = this.addFig(this.scene.add.graphics()));
-    g.lineStyle(2.6, 0x8a2a16, 1);
-    g.lineBetween(-24, -66, -7, -65);
-    g.beginPath();
-    g.moveTo(6, -68);
-    g.lineTo(14, -73);
-    g.lineTo(24, -70);
-    g.strokePath();
-    g.setAlpha(0);
-  }
-
   private createGlasses() {
     this.glasses = this.addFig(this.scene.add.graphics());
     this.drawGlasses();
@@ -319,19 +282,29 @@ export class TrinityRenderer {
     g.lineBetween(27, -60, 33, -62);
   }
 
-  private drawMouth(mode: 'normal' | 'smug') {
+  private drawMouth(mode: 'normal' | 'smirkR' | 'smirkL') {
     const g = this.mouth;
     g.clear();
-    if (mode === 'smug') {
-      // Labios apretados y ladeados: suficiencia, sin sonreír.
-      g.lineStyle(3.2, 0x3a0d18, 1);
-      g.lineBetween(-7, -29.4, 7, -31.6);
+    g.fillStyle(0x3a0d18, 1);
+    if (mode === 'normal') {
+      g.fillRoundedRect(-8, -32, 16, 5, 2);
+      g.fillStyle(0xffffff, 0.2);
+      g.fillRect(-3, -31, 6, 1);
       return;
     }
-    g.fillStyle(0x3a0d18, 1);
-    g.fillRoundedRect(-8, -32, 16, 5, 2);
-    g.fillStyle(0xffffff, 0.2);
-    g.fillRect(-3, -31, 6, 1);
+    // Media sonrisa de chula: una comisura levantada.
+    const d = mode === 'smirkR' ? 1 : -1;
+    g.beginPath();
+    g.moveTo(-8 * d, -30);
+    g.lineTo(2 * d, -30);
+    g.lineTo(9 * d, -35);
+    g.lineTo(10 * d, -32);
+    g.lineTo(3 * d, -27);
+    g.lineTo(-7 * d, -27);
+    g.closePath();
+    g.fillPath();
+    g.fillStyle(0xffffff, 0.25);
+    g.fillRect(d > 0 ? -2 : -4, -29, 6, 1);
   }
 
   private setGlassesTint(color: number, alpha: number) {
@@ -487,8 +460,17 @@ export class TrinityRenderer {
   }
 
   // Gesto de chulería al ir ganando: saltito, ladeo, puños arriba, sonrisa de medio lado y brillo en las gafas.
-  // Gesto de chula al ir ganando: puños arriba + mirada por encima de las gafas o barbilla arriba.
+  // Gesto de chula al ir ganando: saltito, ladeo, puños arriba, media sonrisa y un texto "dosmilero".
   onStreak() {
+    this.scene.tweens.add({ targets: this.pose, dy: { from: 0, to: -6 }, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+    this.scene.tweens.chain({
+      targets: this.pose,
+      tweens: [
+        { tilt: -3, duration: 140, ease: 'Sine.easeOut' },
+        { tilt: 3, duration: 200, ease: 'Sine.easeInOut' },
+        { tilt: 0, duration: 260, ease: 'Sine.easeIn' },
+      ],
+    });
     this.tapHand('L', 30);
     this.tapHand('R', 30);
     this.drawArms();
@@ -497,33 +479,39 @@ export class TrinityRenderer {
       this.tapHand('R', 24);
       this.drawArms();
     });
-    this.glintTween?.restart();
-    if (this.gestureBusy) return;
-    this.gestureBusy = true;
-
-    const HOLD = 1100;
-    const show = (alpha: number, dur: number) =>
-      this.scene.tweens.add({ targets: this.brows, alpha, duration: dur });
-
-    if (Math.random() < 0.5) {
-      // Baja las gafas y mira por encima.
-      const gy = this.glasses.y;
-      const ly = this.glint.y;
-      this.scene.tweens.add({ targets: this.glasses, y: gy + 8, duration: 160, yoyo: true, hold: HOLD, ease: 'Sine.easeOut' });
-      this.scene.tweens.add({ targets: this.glint, y: ly + 8, duration: 160, yoyo: true, hold: HOLD, ease: 'Sine.easeOut' });
-      this.scene.tweens.add({ targets: this.eyes, alpha: 1, duration: 120, delay: 60, yoyo: true, hold: HOLD - 40 });
-    } else {
-      // Barbilla arriba con boca apretada.
-      this.scene.tweens.add({ targets: this.pose, dy: -4, tilt: 2.5, duration: 200, yoyo: true, hold: HOLD, ease: 'Sine.easeOut' });
-      this.drawMouth('smug');
-    }
-    show(1, 140);
+    this.drawMouth(Math.random() < 0.5 ? 'smirkR' : 'smirkL');
     this.smirkTimer?.remove();
-    this.smirkTimer = this.scene.time.delayedCall(HOLD + 160, () => {
-      show(0, 160);
-      this.drawMouth('normal');
-      this.gestureBusy = false;
+    this.smirkTimer = this.scene.time.delayedCall(1400, () => this.drawMouth('normal'));
+    this.glintTween?.restart();
+    this.showLeetText();
+  }
+
+  // Jerga gamer de los 2000 que sube sobre su cabeza con parpadeo tipo CRT.
+  private showLeetText() {
+    const word = Phaser.Utils.Array.GetRandom(['1337', 'PWNED', 'B-)', 'EZ', 'OWNED']);
+    const headTop = this.container.y + (FIGURE_PIVOT_Y - 100 - 110) * this.baseScale;
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const t = this.scene.add.text(this.container.x + side * 120, headTop, word, {
+      fontFamily: '"Courier New", monospace',
+      fontSize: '34px',
+      fontStyle: 'bold',
+      color: '#00ff41',
+      stroke: '#000000',
+      strokeThickness: 6,
     });
+    t.setOrigin(0.5, 1).setDepth(-0.5).setAlpha(0).setAngle(side * -6);
+    t.setShadow(0, 0, '#00ff41', 10, true, true);
+    this.scene.tweens.add({ targets: t, alpha: { from: 0, to: 1 }, duration: 80, repeat: 3, yoyo: true });
+    this.scene.tweens.add({
+      targets: t,
+      y: headTop - 60,
+      alpha: { from: 1, to: 0 },
+      delay: 650,
+      duration: 500,
+      ease: 'Quad.easeIn',
+      onComplete: () => t.destroy(),
+    });
+    this.scene.tweens.add({ targets: t, y: headTop - 25, duration: 650, ease: 'Quad.easeOut' });
   }
 
   destroy() {

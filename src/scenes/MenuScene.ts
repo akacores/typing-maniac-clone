@@ -7,6 +7,7 @@ import { authService, GlobalLeaderboardEntry } from '../services/AuthService';
 import { BackgroundRenderer } from '../services/BackgroundRenderer';
 import { LeaderboardEntry,storageService } from '../services/StorageService';
 import { themeService } from '../services/ThemeService';
+import { attachLogoGlitch } from '../ui/LogoGlitch';
 
 export class MenuScene extends Phaser.Scene {
   private tutorialOverlay?: Phaser.GameObjects.Container;
@@ -35,6 +36,8 @@ export class MenuScene extends Phaser.Scene {
 
     const title = this.add.image(centerX, 315, 'logo');
     title.setDisplaySize(1400, 330);
+    const logoGlitch = attachLogoGlitch(this, title, { alpha: 1 });
+    this.events.once('shutdown', () => logoGlitch.destroy());
     const logoScaleX = title.scaleX;
     const logoScaleY = title.scaleY;
 

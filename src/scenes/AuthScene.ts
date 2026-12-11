@@ -5,6 +5,7 @@ import { audioService } from '../services/AudioService';
 import { authService } from '../services/AuthService';
 import { BackgroundRenderer } from '../services/BackgroundRenderer';
 import { themeService } from '../services/ThemeService';
+import { attachLogoGlitch } from '../ui/LogoGlitch';
 
 /**
  * Pantalla de apodo: el ranking no usa cuentas, solo un nombre que se
@@ -45,6 +46,8 @@ export class AuthScene extends Phaser.Scene {
 
     const logo = this.add.image(centerX, centerY - 150, 'logo');
     logo.setDisplaySize(1400, 330);
+    const logoGlitch = attachLogoGlitch(this, logo, { alpha: 1 });
+    this.events.once('shutdown', () => logoGlitch.destroy());
 
     // Campo de texto dibujado en el propio juego (escala siempre con el lienzo).
     const fieldW = 420;

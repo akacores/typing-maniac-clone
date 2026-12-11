@@ -15,6 +15,7 @@ import { authService } from '../services/AuthService';
 import { storageService } from '../services/StorageService';
 import { themeService } from '../services/ThemeService';
 import type { GameData,PowerType } from '../types';
+import { attachLogoGlitch, LogoGlitch } from '../ui/LogoGlitch';
 import { ProgressBar } from '../ui/ProgressBar';
 import type { GameScene } from './GameScene';
 
@@ -33,7 +34,7 @@ export class UIScene extends Phaser.Scene {
   private gameOverOverlay?: Phaser.GameObjects.Container;
   private pauseOverlay?: Phaser.GameObjects.Container;
   private pauseLogo?: Phaser.GameObjects.Image;
-  private pauseGlitch?: Phaser.Time.TimerEvent;
+  private pauseGlitch?: LogoGlitch;
   private gameOverLogo?: Phaser.GameObjects.Image;
   private pauseOptions: { bg: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text }[] = [];
   private levelCompleteOverlay?: Phaser.GameObjects.Container;
@@ -618,29 +619,12 @@ export class UIScene extends Phaser.Scene {
     const { scale = 1, alpha = 1, y = 150, glitch = false } = opts;
     const x = GAME_WIDTH / 2;
 
-    // Copias para el glitch (separación de color y franja desplazada), ocultas en reposo.
-    const ghosts: Phaser.GameObjects.Image[] = [];
-    if (glitch) {
-      for (const tint of [0x00ff41, 0xffffff]) {
-        const gh = this.add.image(x, y, 'logo').setDisplaySize(1000 * scale, 235 * scale);
-        gh.setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
-        container.add(gh);
-        ghosts.push(gh);
-      }
-    }
-
     const logo = this.add.image(x, y, 'logo');
     logo.setDisplaySize(1000 * scale, 235 * scale);
     const sx = logo.scaleX;
     const sy = logo.scaleY;
     logo.setAlpha(0);
     container.add(logo);
-
-    if (glitch) {
-      const band = this.add.image(x, y, 'logo').setDisplaySize(1000 * scale, 235 * scale).setAlpha(0);
-      container.add(band);
-      ghosts.push(band);
-    }
 
     this.tweens.add({ targets: logo, alpha, duration: 400 });
     this.tweens.add({
@@ -653,45 +637,15 @@ export class UIScene extends Phaser.Scene {
       ease: 'Sine.easeInOut',
     });
 
-    if (glitch) this.scheduleGlitch(logo, ghosts, x, alpha);
+    if (glitch) this.pauseGlitch = attachLogoGlitch(this, logo, { container, alpha });
     return logo;
-  }
-
-  // Ráfagas de glitch cada 1,2-2,8 s: saltos, parpadeo, copias de color desplazadas y una franja movida.
-  private scheduleGlitch(logo: Phaser.GameObjects.Image, ghosts: Phaser.GameObjects.Image[], x: number, alpha: number) {
-    const [green, white, band] = ghosts;
-    const R = Phaser.Math.Between;
-    this.pauseGlitch = this.time.delayedCall(R(1200, 2800), () => {
-      const steps = R(4, 6);
-      let i = 0;
-      const step = () => {
-        if (!logo.active) return;
-        if (i++ >= steps) {
-          logo.setX(x).setAlpha(alpha);
-          for (const g of ghosts) g.setAlpha(0).setX(x);
-          band.setCrop();
-          this.scheduleGlitch(logo, ghosts, x, alpha);
-          return;
-        }
-        for (const g of ghosts) g.setScale(logo.scaleX, logo.scaleY);
-        logo.setX(x + R(-12, 12)).setAlpha(Math.random() < 0.5 ? alpha * 0.5 : alpha);
-        green.setX(x + R(-16, -8)).setAlpha(0.35);
-        white.setX(x + R(8, 16)).setAlpha(0.25);
-        const h = band.height;
-        const bh = h * Phaser.Math.FloatBetween(0.1, 0.25);
-        band.setCrop(0, R(0, Math.floor(h - bh)), band.width, bh);
-        band.setX(x + R(20, 40) * (Math.random() < 0.5 ? -1 : 1)).setAlpha(0.4);
-        this.pauseGlitch = this.time.delayedCall(60, step);
-      };
-      step();
-    });
   }
 
   hidePause() {
     if (!this.pauseOverlay) return;
     if (this.pauseLogo) this.tweens.killTweensOf(this.pauseLogo);
     this.pauseLogo = undefined;
-    this.pauseGlitch?.remove();
+    this.pauseGlitch?.destroy();
     this.pauseGlitch = undefined;
     this.pauseOverlay.destroy();
     this.pauseOverlay = undefined;
