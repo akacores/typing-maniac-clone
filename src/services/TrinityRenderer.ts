@@ -5,6 +5,9 @@ import { themeService } from './ThemeService';
 
 const GREEN = 0x00ff41;
 const LEATHER = 0x070707;
+const GLASS_REFLECT = 0x1f7a3a;
+const GLASS_TYPE = 0x0f5c28;
+const GLASS_SUCCESS = 0x167a34;
 const HAIR = 0xff5331;
 const HAIR_LIGHT = 0xff8a6a;
 const SKIN_TIP = 0xe6d3c3;
@@ -26,8 +29,13 @@ export class TrinityRenderer {
   private handL = 0;
   private handR = 0;
   private nextHand: 'L' | 'R' = 'L';
-  private glassesTint = GREEN;
-  private glassesTintAlpha = 0.28;
+  private glassesTint = 0x000000;
+  private glassesTintAlpha = 0;
+  private mouth!: Phaser.GameObjects.Graphics;
+  private smirkTimer?: Phaser.Time.TimerEvent;
+  private glintTween?: Phaser.Tweens.Tween;
+  // Desplazamientos de gesto que se suman a la respiración en onUpdate.
+  private pose = { dx: 0, dy: 0, tilt: 0, squash: 0 };
   private readonly baseScale = 1.6;
   // La mesa (hasta y=+163 local) conserva su borde inferior en y≈913.
   private readonly centerY = 913 - 163 * 1.6;
@@ -46,6 +54,8 @@ export class TrinityRenderer {
     this.createBody();
     this.createHead();
     this.createGlasses();
+    this.mouth = this.add(this.scene.add.graphics());
+    this.drawMouth(false);
     this.createArms();
     this.createDesk();
 
@@ -187,17 +197,10 @@ export class TrinityRenderer {
     head.fillStyle(0xffffff, 0.08);
     head.fillEllipse(-8, -66, 22, 38);
 
-    // Pómulos, nariz y labios
-    head.fillStyle(0x000000, 0.1);
-    head.fillEllipse(-19, -46, 12, 18);
-    head.fillEllipse(19, -46, 12, 18);
+    // Nariz
     head.lineStyle(1.5, 0x000000, 0.25);
     head.lineBetween(0, -54, -2, -42);
     head.lineBetween(-2, -42, 2, -41);
-    head.fillStyle(0x3a0d18, 1);
-    head.fillRoundedRect(-8, -32, 16, 5, 2);
-    head.fillStyle(0xffffff, 0.2);
-    head.fillRect(-3, -31, 6, 1);
 
     // Flequillo liso y pelo recogido a los lados
     head.fillStyle(HAIR, 1);
@@ -224,9 +227,9 @@ export class TrinityRenderer {
     this.drawGlasses();
 
     // Destello que recorre las gafas.
-    this.glint = this.add(this.scene.add.rectangle(-26, -57, 4, 11, 0xffffff, 0.7));
+    this.glint = this.add(this.scene.add.rectangle(-26, -57, 4, 11, 0x2a8f48, 0.7));
     this.glint.setAngle(18);
-    this.scene.tweens.add({
+    this.glintTween = this.scene.tweens.add({
       targets: this.glint,
       x: { from: -26, to: 26 },
       alpha: { from: 0, to: 0.7 },
@@ -253,8 +256,8 @@ export class TrinityRenderer {
     g.fillRoundedRect(-26, -61, 22, 9, 3);
     g.fillRoundedRect(4, -61, 22, 9, 3);
 
-    // Reflejo
-    g.lineStyle(1.5, 0xffffff, 0.45);
+    // Reflejo (verde oscuro)
+    g.lineStyle(1.5, GLASS_REFLECT, 0.7);
     g.lineBetween(-22, -59, -12, -59);
     g.lineBetween(8, -59, 18, -59);
 
@@ -264,6 +267,30 @@ export class TrinityRenderer {
     g.strokeRoundedRect(3, -62, 24, 11, 4);
     g.lineBetween(-27, -60, -33, -62);
     g.lineBetween(27, -60, 33, -62);
+  }
+
+  private drawMouth(smirk: boolean) {
+    const g = this.mouth;
+    g.clear();
+    g.fillStyle(0x3a0d18, 1);
+    if (!smirk) {
+      g.fillRoundedRect(-8, -32, 16, 5, 2);
+      g.fillStyle(0xffffff, 0.2);
+      g.fillRect(-3, -31, 6, 1);
+      return;
+    }
+    // Sonrisa de medio lado: comisura derecha levantada.
+    g.beginPath();
+    g.moveTo(-8, -30);
+    g.lineTo(2, -30);
+    g.lineTo(9, -35);
+    g.lineTo(10, -32);
+    g.lineTo(3, -27);
+    g.lineTo(-7, -27);
+    g.closePath();
+    g.fillPath();
+    g.fillStyle(0xffffff, 0.25);
+    g.fillRect(-2, -29, 6, 1);
   }
 
   private setGlassesTint(color: number, alpha: number) {
@@ -371,10 +398,12 @@ export class TrinityRenderer {
     this.breathePhase += delta * 0.002;
 
     const breathe = Math.sin(this.breathePhase) * 0.012;
-    this.container.setScale(this.baseScale * (1 + breathe), this.baseScale * (1 - breathe * 0.5));
+    const sq = this.pose.squash;
+    this.container.setScale(this.baseScale * (1 + breathe + sq), this.baseScale * (1 - breathe * 0.5 - sq * 0.5));
+    this.container.setAngle(this.pose.tilt);
     this.container.setPosition(
-      GAME_AREA_WIDTH / 2 + Math.sin(this.breathePhase * 0.5) * 2,
-      this.centerY
+      GAME_AREA_WIDTH / 2 + Math.sin(this.breathePhase * 0.5) * 2 + this.pose.dx,
+      this.centerY + this.pose.dy
     );
 
     if (this.handL !== 0 || this.handR !== 0) {
@@ -390,22 +419,21 @@ export class TrinityRenderer {
     this.tapHand(this.nextHand, Phaser.Math.Between(14, 18));
     this.nextHand = this.nextHand === 'L' ? 'R' : 'L';
     this.drawArms();
-    this.setGlassesTint(0xffffff, 0.4);
-    this.scene.time.delayedCall(60, () => this.setGlassesTint(GREEN, 0.28));
+    this.setGlassesTint(GLASS_TYPE, 0.6);
+    this.scene.time.delayedCall(60, () => this.setGlassesTint(0x000000, 0));
   }
 
   onWordSuccess() {
     this.scene.tweens.add({
-      targets: this.container,
-      scaleX: { from: this.baseScale, to: this.baseScale * 1.08 },
-      scaleY: { from: this.baseScale, to: this.baseScale * 0.96 },
+      targets: this.pose,
+      squash: { from: 0, to: 0.05 },
       duration: 100,
       yoyo: true,
       repeat: 1,
     });
 
-    this.setGlassesTint(0xb6ffc8, 0.75);
-    this.scene.time.delayedCall(180, () => this.setGlassesTint(GREEN, 0.28));
+    this.setGlassesTint(GLASS_SUCCESS, 0.7);
+    this.scene.time.delayedCall(180, () => this.setGlassesTint(0x000000, 0));
 
     this.tapHand('L', 18);
     this.tapHand('R', 18);
@@ -414,8 +442,8 @@ export class TrinityRenderer {
 
   onWordFail() {
     this.scene.tweens.add({
-      targets: this.container,
-      x: GAME_AREA_WIDTH / 2 - 15,
+      targets: this.pose,
+      dx: { from: 0, to: -15 },
       duration: 50,
       yoyo: true,
       repeat: 3,
@@ -423,7 +451,32 @@ export class TrinityRenderer {
 
     const danger = themeService.getNumber('character.eyesDanger');
     this.setGlassesTint(danger, 0.85);
-    this.scene.time.delayedCall(300, () => this.setGlassesTint(GREEN, 0.28));
+    this.scene.time.delayedCall(300, () => this.setGlassesTint(0x000000, 0));
+  }
+
+  // Gesto de chulería al ir ganando: saltito, ladeo, puños arriba, sonrisa de medio lado y brillo en las gafas.
+  onStreak() {
+    this.scene.tweens.add({ targets: this.pose, dy: { from: 0, to: -14 }, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+    this.scene.tweens.chain({
+      targets: this.pose,
+      tweens: [
+        { tilt: -5, duration: 140, ease: 'Sine.easeOut' },
+        { tilt: 4, duration: 200, ease: 'Sine.easeInOut' },
+        { tilt: 0, duration: 260, ease: 'Sine.easeIn' },
+      ],
+    });
+    this.tapHand('L', 30);
+    this.tapHand('R', 30);
+    this.drawArms();
+    this.scene.time.delayedCall(260, () => {
+      this.tapHand('L', 24);
+      this.tapHand('R', 24);
+      this.drawArms();
+    });
+    this.drawMouth(true);
+    this.smirkTimer?.remove();
+    this.smirkTimer = this.scene.time.delayedCall(1200, () => this.drawMouth(false));
+    this.glintTween?.restart();
   }
 
   destroy() {

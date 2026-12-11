@@ -229,10 +229,10 @@ export class GameScene extends Phaser.Scene {
     this.inputText = this.add.text(GAME_AREA_WIDTH / 2, containerY + containerH / 2, '', {
       fontFamily: FONT_FAMILY,
       fontSize: `${FONT_SIZE}px`,
-      color: themeService.getText('text.primary'),
+      color: '#ffffff',
     });
     this.inputText.setOrigin(0.5, 0.5);
-    this.inputText.setShadow(0, 0, themeService.getText('text.glow'), 10, true, true);
+    this.inputText.setShadow(0, 0, '#ffffff', 8, true, true);
   }
 
   onFocusLost() {
@@ -485,9 +485,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   onWordComplete(word: WordObject) {
+    const prevComboLevel = GameConfigService.getComboLevel(this.combo);
     this.combo++;
 
     const comboLevel = GameConfigService.getComboLevel(this.combo);
+    const comboLevelUp = !!comboLevel && comboLevel !== prevComboLevel;
     const basePoints = word.textValue.length * GameConfigService.getPointsPerLetter();
     const points = Math.floor(basePoints * (comboLevel?.multiplier || 1));
     this.score += points;
@@ -506,6 +508,7 @@ export class GameScene extends Phaser.Scene {
     this.effects.showWordCompleteEffect(wordCenterX, wordCenterY, word.power);
     this.effects.showBurstParticles(wordCenterX, wordCenterY, word.power);
     this.wizard.onWordSuccess();
+    if (this.combo % 5 === 0 || comboLevelUp) this.wizard.onStreak();
 
     if (comboLevel) {
       this.effects.showComboPopup(word.x + 50, word.y, comboLevel.text, comboLevel.color);
