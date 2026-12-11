@@ -644,6 +644,15 @@ export class UIScene extends Phaser.Scene {
     const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.85);
     this.gameOverOverlay.add(bg);
 
+    // Logo detrás del monitor: el borde superior del monitor (y=186) tapa un poco las letras.
+    if (this.textures.exists('logo')) {
+      const logo = this.add.image(GAME_WIDTH / 2, 150, 'logo');
+      logo.setDisplaySize(1000, 235);
+      logo.setAlpha(0);
+      this.gameOverOverlay.add(logo);
+      this.tweens.add({ targets: logo, alpha: 1, duration: 400 });
+    }
+
     const scrollX = GAME_WIDTH / 2;
     const scrollY = GAME_HEIGHT / 2;
 

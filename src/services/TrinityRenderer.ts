@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { GAME_AREA_WIDTH, GAME_HEIGHT } from '../config/constants';
+import { GAME_AREA_WIDTH } from '../config/constants';
 import { themeService } from './ThemeService';
 
 const GREEN = 0x00ff41;
@@ -25,12 +25,14 @@ export class TrinityRenderer {
   private breathePhase = 0;
   private handL = 0;
   private handR = 0;
-  private flashL = 0;
-  private flashR = 0;
+  private sparkG!: Phaser.GameObjects.Graphics;
+  private sparks: { x: number; y: number; r: number; life: number; max: number }[] = [];
   private nextHand: 'L' | 'R' = 'L';
   private glassesTint = GREEN;
   private glassesTintAlpha = 0.28;
-  private readonly centerY = GAME_HEIGHT - 330;
+  private readonly baseScale = 1.6;
+  // La mesa (hasta y=+163 local) conserva su borde inferior en y≈913.
+  private readonly centerY = 913 - 163 * 1.6;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -48,6 +50,7 @@ export class TrinityRenderer {
     this.createGlasses();
     this.createArms();
     this.createDesk();
+    this.sparkG = this.add(this.scene.add.graphics());
 
     this.scene.events.on('update', this.onUpdate, this);
   }
@@ -278,7 +281,7 @@ export class TrinityRenderer {
     this.drawArms();
   }
 
-  private drawArm(g: Phaser.GameObjects.Graphics, side: 1 | -1, handY: number, flash: number) {
+  private drawArm(g: Phaser.GameObjects.Graphics, side: 1 | -1, handY: number) {
     g.clear();
 
     // Manga de cuero
@@ -306,31 +309,23 @@ export class TrinityRenderer {
     for (let i = -1; i <= 1; i++) {
       g.lineBetween(side * 50 + i * 10, handY + 8, side * 50 + i * 10, handY + 22);
     }
-    const tip = Phaser.Display.Color.Interpolate.ColorWithColor(
-      Phaser.Display.Color.ValueToColor(SKIN_TIP),
-      Phaser.Display.Color.ValueToColor(0xffffff),
-      100,
-      Math.round(flash * 100)
-    );
-    g.fillStyle(Phaser.Display.Color.GetColor(tip.r, tip.g, tip.b), 1);
+    g.fillStyle(SKIN_TIP, 1);
     for (let i = -1.5; i <= 1.5; i++) {
       g.fillRoundedRect(side * 50 + i * 10 - 4, handY + 18, 8, 8, 3);
     }
   }
 
   private drawArms() {
-    this.drawArm(this.leftArm, -1, 92 + this.handL, this.flashL);
-    this.drawArm(this.rightArm, 1, 92 + this.handR, this.flashR);
+    this.drawArm(this.leftArm, -1, 92 + this.handL);
+    this.drawArm(this.rightArm, 1, 92 + this.handR);
   }
 
   // Levanta una mano (offset negativo = arriba, siempre visible sobre el escritorio) y la hace destellar.
   private tapHand(side: 'L' | 'R', lift: number) {
     if (side === 'L') {
       this.handL = -lift;
-      this.flashL = 1;
     } else {
       this.handR = -lift;
-      this.flashR = 1;
     }
   }
 
@@ -379,26 +374,56 @@ export class TrinityRenderer {
     this.breathePhase += delta * 0.002;
 
     const breathe = Math.sin(this.breathePhase) * 0.012;
-    this.container.setScale(1 + breathe, 1 - breathe * 0.5);
+    this.container.setScale(this.baseScale * (1 + breathe), this.baseScale * (1 - breathe * 0.5));
     this.container.setPosition(
       GAME_AREA_WIDTH / 2 + Math.sin(this.breathePhase * 0.5) * 2,
       this.centerY
     );
 
-    if (this.handL !== 0 || this.handR !== 0 || this.flashL > 0 || this.flashR > 0) {
+    this.drawSparks(delta);
+
+    if (this.handL !== 0 || this.handR !== 0) {
       this.handL *= 0.85;
       this.handR *= 0.85;
       if (Math.abs(this.handL) < 0.5) this.handL = 0;
       if (Math.abs(this.handR) < 0.5) this.handR = 0;
-      this.flashL *= 0.82;
-      this.flashR *= 0.82;
-      if (this.flashL < 0.03) this.flashL = 0;
-      if (this.flashR < 0.03) this.flashR = 0;
       this.drawArms();
     }
   }
 
+  private spawnSparks(side: 'L' | 'R', n: number) {
+    const dir = side === 'L' ? -1 : 1;
+    for (let i = 0; i < n; i++) {
+      const max = Phaser.Math.Between(170, 300);
+      this.sparks.push({
+        x: dir * 50 + Phaser.Math.Between(-24, 24),
+        y: Phaser.Math.Between(92, 114),
+        r: Phaser.Math.FloatBetween(1.6, 3.8),
+        life: max,
+        max,
+      });
+    }
+  }
+
+  private drawSparks(delta: number) {
+    const g = this.sparkG;
+    g.clear();
+    this.sparks = this.sparks.filter(sp => (sp.life -= delta) > 0);
+    for (const sp of this.sparks) {
+      const a = sp.life / sp.max;
+      g.fillStyle(0xffffff, a * 0.25);
+      g.fillCircle(sp.x, sp.y, sp.r * 2.4);
+      g.fillStyle(0xffffff, a);
+      g.fillCircle(sp.x, sp.y, sp.r);
+      g.lineStyle(1, 0xffffff, a * 0.9);
+      g.lineBetween(sp.x - sp.r * 2.6, sp.y, sp.x + sp.r * 2.6, sp.y);
+      g.lineBetween(sp.x, sp.y - sp.r * 2.6, sp.x, sp.y + sp.r * 2.6);
+    }
+  }
+
   onTyping() {
+    this.spawnSparks(this.nextHand, Phaser.Math.Between(2, 4));
+    if (Math.random() < 0.4) this.spawnSparks(this.nextHand === 'L' ? 'R' : 'L', 1);
     this.tapHand(this.nextHand, 9);
     this.nextHand = this.nextHand === 'L' ? 'R' : 'L';
     this.drawArms();
@@ -409,8 +434,8 @@ export class TrinityRenderer {
   onWordSuccess() {
     this.scene.tweens.add({
       targets: this.container,
-      scaleX: { from: 1, to: 1.08 },
-      scaleY: { from: 1, to: 0.96 },
+      scaleX: { from: this.baseScale, to: this.baseScale * 1.08 },
+      scaleY: { from: this.baseScale, to: this.baseScale * 0.96 },
       duration: 100,
       yoyo: true,
       repeat: 1,
@@ -419,6 +444,8 @@ export class TrinityRenderer {
     this.setGlassesTint(0xb6ffc8, 0.75);
     this.scene.time.delayedCall(180, () => this.setGlassesTint(GREEN, 0.28));
 
+    this.spawnSparks('L', 5);
+    this.spawnSparks('R', 5);
     this.tapHand('L', 14);
     this.tapHand('R', 14);
     this.drawArms();
