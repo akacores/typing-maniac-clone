@@ -43,8 +43,8 @@ export class AuthScene extends Phaser.Scene {
     const centerY = GAME_HEIGHT / 2;
     const accent = themeService.getNumber('ui.panelBorder');
 
-    const logo = this.add.image(centerX, centerY - 120, 'logo');
-    logo.setDisplaySize(1240, 292);
+    const logo = this.add.image(centerX, centerY - 150, 'logo');
+    logo.setDisplaySize(1400, 330);
 
     // Campo de texto dibujado en el propio juego (escala siempre con el lienzo).
     const fieldW = 420;

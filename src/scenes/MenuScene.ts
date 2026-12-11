@@ -33,28 +33,14 @@ export class MenuScene extends Phaser.Scene {
 
     const centerX = GAME_WIDTH / 2;
 
-    const title = this.add.image(centerX, 255, 'logo');
+    const title = this.add.image(centerX, 315, 'logo');
     title.setDisplaySize(1400, 330);
     const logoScaleX = title.scaleX;
     const logoScaleY = title.scaleY;
 
-    const versionBg = this.add.graphics();
-    versionBg.fillStyle(themeService.getNumber('bg.sidebar'), 0.9);
-    versionBg.fillRoundedRect(10, 10, 70, 28, 8);
-    versionBg.lineStyle(1, themeService.getNumber('ui.panelBorder'), 0.5);
-    versionBg.strokeRoundedRect(10, 10, 70, 28, 8);
-
-    const version = this.add.text(45, 24, `v${import.meta.env.VITE_APP_VERSION}`, {
-      fontFamily: FONT_FAMILY,
-      fontSize: '16px',
-      color: themeService.getText('text.primary'),
-      fontStyle: 'bold',
-    });
-    version.setOrigin(0.5, 0.5);
-
     const user = authService.getUser();
     if (user) {
-      const userText = this.add.text(centerX, 455, `user: ${user.name}`, {
+      const userText = this.add.text(centerX, 614, `user: ${user.name}`, {
         fontFamily: FONT_FAMILY,
         fontSize: '22px',
         color: themeService.getText('text.secondary'),
@@ -62,7 +48,7 @@ export class MenuScene extends Phaser.Scene {
       userText.setOrigin(0.5, 0.5);
     }
 
-    this.createPlayButton(centerX, 565);
+    this.createPlayButton(centerX, 540);
 
     const secondaryButtonW = 240;
     const secondaryButtonH = 50;
