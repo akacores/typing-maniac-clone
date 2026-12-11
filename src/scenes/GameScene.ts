@@ -8,6 +8,8 @@ import {
   GAME_HEIGHT,
   POWER_COLORS,
   POWER_KEYS,
+  powerDarkColor,
+  powerTextColor,
 } from '../config/constants';
 import { EffectManager } from '../managers/EffectManager';
 import { trackGameOver, trackGameStart, trackLevelComplete, trackPowerUpUsed } from '../services/AnalyticsService';
@@ -572,7 +574,7 @@ export class GameScene extends Phaser.Scene {
     const style: Phaser.Types.GameObjects.Text.TextStyle = {
       fontFamily: FONT_FAMILY,
       fontSize: `${FONT_SIZE}px`,
-      color: themeService.getText('game.wordText'),
+      color: power !== 'none' ? powerTextColor(power) : themeService.getText('game.wordText'),
     };
 
     const letters: Phaser.GameObjects.Text[] = [];
@@ -596,12 +598,19 @@ export class GameScene extends Phaser.Scene {
 
     container.fillStyle(themeService.getNumber('effects.shadow'), 0.4);
     container.fillRoundedRect(containerX + 3, containerY + 3, containerW, containerH, 10);
-    container.fillStyle(POWER_COLORS[power], 1);
-    container.fillRoundedRect(containerX, containerY, containerW, containerH, 10);
-    container.lineStyle(2, themeService.getNumber('effects.glow'), power !== 'none' ? 0.3 : 0.15);
-    container.strokeRoundedRect(containerX, containerY, containerW, containerH, 10);
-    container.fillStyle(themeService.getNumber('effects.glow'), power !== 'none' ? 0.2 : 0.1);
-    container.fillRoundedRect(containerX + 4, containerY + 3, containerW - 8, containerH / 2 - 3, 6);
+    if (power !== 'none') {
+      container.fillStyle(powerDarkColor(power), 1);
+      container.fillRoundedRect(containerX, containerY, containerW, containerH, 10);
+      container.lineStyle(3, POWER_COLORS[power], 1);
+      container.strokeRoundedRect(containerX, containerY, containerW, containerH, 10);
+    } else {
+      container.fillStyle(POWER_COLORS[power], 1);
+      container.fillRoundedRect(containerX, containerY, containerW, containerH, 10);
+      container.lineStyle(2, themeService.getNumber('effects.glow'), 0.15);
+      container.strokeRoundedRect(containerX, containerY, containerW, containerH, 10);
+      container.fillStyle(themeService.getNumber('effects.glow'), 0.1);
+      container.fillRoundedRect(containerX + 4, containerY + 3, containerW - 8, containerH / 2 - 3, 6);
+    }
 
     container.setDepth(0);
     container.setAlpha(0);
@@ -714,7 +723,7 @@ export class GameScene extends Phaser.Scene {
         if (i < matchedLen) {
           word.letters[i].setColor(themeService.getText('game.wordMatched'));
         } else {
-          word.letters[i].setColor(themeService.getText('game.wordText'));
+          word.letters[i].setColor(word.power !== 'none' ? powerTextColor(word.power) : themeService.getText('game.wordText'));
         }
       }
 
@@ -737,12 +746,19 @@ export class GameScene extends Phaser.Scene {
     
     word.container.fillStyle(themeService.getNumber('effects.shadow'), 0.4);
     word.container.fillRoundedRect(containerX + 3, containerY + 3, containerW, containerH, 10);
-    word.container.fillStyle(POWER_COLORS[word.power], 1);
-    word.container.fillRoundedRect(containerX, containerY, containerW, containerH, 10);
-    word.container.lineStyle(2, themeService.getNumber('effects.glow'), word.power !== 'none' ? 0.3 : 0.15);
-    word.container.strokeRoundedRect(containerX, containerY, containerW, containerH, 10);
-    word.container.fillStyle(themeService.getNumber('effects.glow'), word.power !== 'none' ? 0.2 : 0.1);
-    word.container.fillRoundedRect(containerX + 4, containerY + 3, containerW - 8, containerH / 2 - 3, 6);
+    if (word.power !== 'none') {
+      word.container.fillStyle(powerDarkColor(word.power), 1);
+      word.container.fillRoundedRect(containerX, containerY, containerW, containerH, 10);
+      word.container.lineStyle(3, POWER_COLORS[word.power], 1);
+      word.container.strokeRoundedRect(containerX, containerY, containerW, containerH, 10);
+    } else {
+      word.container.fillStyle(POWER_COLORS[word.power], 1);
+      word.container.fillRoundedRect(containerX, containerY, containerW, containerH, 10);
+      word.container.lineStyle(2, themeService.getNumber('effects.glow'), 0.15);
+      word.container.strokeRoundedRect(containerX, containerY, containerW, containerH, 10);
+      word.container.fillStyle(themeService.getNumber('effects.glow'), 0.1);
+      word.container.fillRoundedRect(containerX + 4, containerY + 3, containerW - 8, containerH / 2 - 3, 6);
+    }
 
     if (isFocused) {
       word.container.lineStyle(3, themeService.getNumber('ui.buttonBorder'), 1);

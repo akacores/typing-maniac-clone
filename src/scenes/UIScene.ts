@@ -406,9 +406,6 @@ export class UIScene extends Phaser.Scene {
         graphics.lineStyle(2, color, 0.8);
         graphics.strokeRoundedRect(sidebarX, y, boxW, boxH, 6);
 
-        graphics.fillStyle(themeService.getNumber('effects.glow'), 0.2);
-        graphics.fillRoundedRect(sidebarX + 4, y + 2, boxW - 8, boxH / 2 - 2, 4);
-
         for (let j = 0; j < 3; j++) {
           glowGraphic.lineStyle(4 - j, color, 0.3 - j * 0.1);
           glowGraphic.strokeRoundedRect(sidebarX - 3 - j * 2, y - 3 - j * 2, boxW + 6 + j * 4, boxH + 6 + j * 4, 8 + j);
@@ -426,9 +423,8 @@ export class UIScene extends Phaser.Scene {
         this.powerTweens.push(glowTween);
 
         label.setText(`${POWER_SYMBOLS[power]} ${POWER_NAMES[power]}`);
-        label.setColor(themeService.getText('game.wordText'));
-        const shadowColor = '#' + color.toString(16).padStart(6, '0');
-        label.setShadow(0, 0, shadowColor, 6, true, true);
+        label.setColor('#000000');
+        label.setShadow(0, 0, '#000000', 0, false, false);
       } else {
         graphics.fillStyle(themeService.getNumber('bg.slot'), 1);
         graphics.fillRoundedRect(sidebarX, y, boxW, boxH, 6);

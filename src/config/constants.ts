@@ -38,6 +38,23 @@ export const POWER_COLORS: Record<PowerType, number> = {
   slow: themeService.getNumber('powers.slow'),
 };
 
+export function powerDarkColor(power: PowerType): number {
+  const c = POWER_COLORS[power];
+  const r = Math.floor(((c >> 16) & 0xff) * 0.16);
+  const g = Math.floor(((c >> 8) & 0xff) * 0.16);
+  const b = Math.floor((c & 0xff) * 0.16);
+  return (r << 16) | (g << 8) | b;
+}
+
+export function powerTextColor(power: PowerType): string {
+  const c = POWER_COLORS[power];
+  const lift = (v: number) => Math.min(255, Math.floor(v + (255 - v) * 0.35));
+  const r = lift((c >> 16) & 0xff);
+  const g = lift((c >> 8) & 0xff);
+  const b = lift(c & 0xff);
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+
 export const POWER_NAMES: Record<PowerType, string> = {
   none: '',
   fire: 'FUEGO',
