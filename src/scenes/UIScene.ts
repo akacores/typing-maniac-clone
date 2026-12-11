@@ -32,6 +32,8 @@ export class UIScene extends Phaser.Scene {
   private displayedLevel = 1;
   private gameOverOverlay?: Phaser.GameObjects.Container;
   private pauseOverlay?: Phaser.GameObjects.Container;
+  private pauseLogo?: Phaser.GameObjects.Image;
+  private gameOverLogo?: Phaser.GameObjects.Image;
   private pauseOptions: { bg: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text }[] = [];
   private levelCompleteOverlay?: Phaser.GameObjects.Container;
   private levelCompleteTween?: Phaser.Tweens.Tween;
@@ -546,6 +548,7 @@ export class UIScene extends Phaser.Scene {
 
       const dim = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.8);
       overlay.add(dim);
+      this.pauseLogo = this.addBackLogo(overlay);
 
       const monitor = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2);
       overlay.add(monitor);
@@ -605,8 +608,32 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
+  // Logo CODEMANIAC detrás del monitor (el borde superior del monitor, y=186, tapa un poco las letras), con fundido y latido.
+  addBackLogo(container: Phaser.GameObjects.Container): Phaser.GameObjects.Image | undefined {
+    if (!this.textures.exists('logo')) return undefined;
+    const logo = this.add.image(GAME_WIDTH / 2, 150, 'logo');
+    logo.setDisplaySize(1000, 235);
+    const sx = logo.scaleX;
+    const sy = logo.scaleY;
+    logo.setAlpha(0);
+    container.add(logo);
+    this.tweens.add({ targets: logo, alpha: 1, duration: 400 });
+    this.tweens.add({
+      targets: logo,
+      scaleX: { from: sx, to: sx * 1.02 },
+      scaleY: { from: sy, to: sy * 1.02 },
+      duration: 2000,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+    return logo;
+  }
+
   hidePause() {
     if (!this.pauseOverlay) return;
+    if (this.pauseLogo) this.tweens.killTweensOf(this.pauseLogo);
+    this.pauseLogo = undefined;
     this.pauseOverlay.destroy();
     this.pauseOverlay = undefined;
     this.pauseOptions = [];
@@ -642,14 +669,7 @@ export class UIScene extends Phaser.Scene {
     const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.85);
     this.gameOverOverlay.add(bg);
 
-    // Logo detrás del monitor: el borde superior del monitor (y=186) tapa un poco las letras.
-    if (this.textures.exists('logo')) {
-      const logo = this.add.image(GAME_WIDTH / 2, 150, 'logo');
-      logo.setDisplaySize(1000, 235);
-      logo.setAlpha(0);
-      this.gameOverOverlay.add(logo);
-      this.tweens.add({ targets: logo, alpha: 1, duration: 400 });
-    }
+    this.gameOverLogo = this.addBackLogo(this.gameOverOverlay);
 
     const scrollX = GAME_WIDTH / 2;
     const scrollY = GAME_HEIGHT / 2;
@@ -1099,6 +1119,8 @@ export class UIScene extends Phaser.Scene {
         onComplete: () => {
           if (this.gameOverOverlay) {
             this.tweens.killTweensOf(this.gameOverOverlay);
+            if (this.gameOverLogo) this.tweens.killTweensOf(this.gameOverLogo);
+            this.gameOverLogo = undefined;
             this.gameOverOverlay.destroy();
             this.gameOverOverlay = undefined;
           }

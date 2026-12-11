@@ -35,6 +35,8 @@ interface WordObject {
   frozenIndicator?: Phaser.GameObjects.Text;
 }
 
+const DIMMED_ALPHA = 0.65;
+
 export class GameScene extends Phaser.Scene {
   words: WordObject[] = [];
   typedInput = '';
@@ -770,10 +772,21 @@ export class GameScene extends Phaser.Scene {
       const matchedLen = isTarget ? this.typedInput.length : 0;
 
       for (let i = 0; i < word.letters.length; i++) {
+        const letter = word.letters[i];
         if (i < matchedLen) {
-          word.letters[i].setColor(themeService.getText('game.wordMatched'));
+          // Letras ya escritas: blanco puro con resplandor para que se note.
+          letter.setColor('#ffffff');
+          if (letter.alpha === DIMMED_ALPHA) letter.setAlpha(1);
+          letter.setShadow(0, 0, '#ffffff', 12, true, true);
+        } else if (isTarget) {
+          // Letras que faltan de la palabra objetivo: más apagadas para que destaque lo escrito.
+          letter.setColor(word.power !== 'none' ? powerTextColor(word.power) : '#4fbf6c');
+          if (word.power !== 'none') letter.setAlpha(DIMMED_ALPHA);
+          letter.setShadow(0, 0, '#000000', 0, false, false);
         } else {
-          word.letters[i].setColor(word.power !== 'none' ? powerTextColor(word.power) : themeService.getText('game.wordText'));
+          letter.setColor(word.power !== 'none' ? powerTextColor(word.power) : themeService.getText('game.wordText'));
+          if (letter.alpha === DIMMED_ALPHA) letter.setAlpha(1);
+          letter.setShadow(0, 0, '#000000', 0, false, false);
         }
       }
 
