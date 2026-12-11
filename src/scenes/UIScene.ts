@@ -11,7 +11,6 @@ import {
   POWER_SYMBOLS,
   SIDEBAR_WIDTH,
 } from '../config/constants';
-import { audioService } from '../services/AudioService';
 import { authService } from '../services/AuthService';
 import { storageService } from '../services/StorageService';
 import { themeService } from '../services/ThemeService';
@@ -72,7 +71,6 @@ export class UIScene extends Phaser.Scene {
     this.drawSidebar();
     this.createPowerBoxes();
     this.createProgressBars();
-    this.createMuteButton();
 
     this.gameScene = this.scene.get('GameScene') as GameScene;
     this.gameScene.events.on('gameDataUpdate', this.updateUI, this);
@@ -1082,49 +1080,6 @@ export class UIScene extends Phaser.Scene {
     divider3.lineStyle(1, 0x00aa2c, 0.5);
     divider3.lineBetween(-160, -70, 160, -70);
     scrollContainer.add(divider3);
-  }
-
-  createMuteButton() {
-    const settings = audioService.getSettings();
-    
-    const buttonX = 35;
-    const buttonY = 35;
-    const buttonSize = 44;
-
-    const buttonBg = this.add.graphics();
-    const drawBg = (isMuted: boolean, hover: boolean) => {
-      buttonBg.clear();
-      buttonBg.fillStyle(themeService.getNumber('bg.sidebar'), hover ? 0.95 : 0.85);
-      buttonBg.fillCircle(buttonX, buttonY, buttonSize / 2);
-      buttonBg.lineStyle(2, isMuted ? themeService.getNumber('accent.danger') : themeService.getNumber('ui.panelBorder'), isMuted ? 0.9 : (hover ? 0.8 : 0.4));
-      buttonBg.strokeCircle(buttonX, buttonY, buttonSize / 2);
-    };
-    drawBg(settings.muted, false);
-
-    const icon = this.add.text(buttonX, buttonY, settings.muted ? '🔇' : '🔊', {
-      fontSize: '22px',
-    });
-    icon.setOrigin(0.5, 0.5);
-
-    const hitArea = this.add.circle(buttonX, buttonY, buttonSize / 2, 0x000000, 0);
-    hitArea.setInteractive({ useHandCursor: true });
-
-    hitArea.on('pointerover', () => {
-      drawBg(settings.muted, true);
-      icon.setScale(1.1);
-    });
-
-    hitArea.on('pointerout', () => {
-      const currentSettings = audioService.getSettings();
-      drawBg(currentSettings.muted, false);
-      icon.setScale(1);
-    });
-
-    hitArea.on('pointerdown', () => {
-      const muted = audioService.toggleMute();
-      icon.setText(muted ? '🔇' : '🔊');
-      drawBg(muted, true);
-    });
   }
 
   formatNumber(n: number): string {
